@@ -22,8 +22,15 @@ export const AGENCY = {
  *  - covers the private parties and events ONLY
  *  - charged separately from the Carnival fare
  *  - NEVER described as holding a cabin
- *  - NEVER called "non-refundable" in public/page copy (checkout terms only,
- *    or when a customer asks)
+ *  - NEVER called "non-refundable" in sales/pitch copy — the word never
+ *    leads the selling (Sam's standing rule; also stated when a customer
+ *    asks)
+ *  - BUT the non-refundable term MUST be disclosed somewhere BEFORE a
+ *    person pays the $88 (Sam's clarification, Dec 17, 2026: "It has to be
+ *    somewhere before the people pay their $88") — so
+ *    `nonRefundableDisclosure` appears ONLY on the pre-payment disclosure
+ *    surfaces: the Fee Disclosures page, the Terms, and the Reserve flow's
+ *    pre-payment step. It never appears on sales surfaces.
  *  - Sam is responsible only for the fee; the $150 Carnival cabin-deposit
  *    step runs through Carnival's process
  */
@@ -32,6 +39,12 @@ export const ENTERTAINMENT_FEE = {
   /** The one approved public description of what the fee covers. */
   coversLine:
     "The $88 Entertainment & Event Fee covers the private parties and events on board. It is charged separately from your Carnival fare.",
+  /**
+   * The pre-payment disclosure of the fee's refund term. Approved for the
+   * disclosure surfaces ONLY (Fee Disclosures, Terms, Reserve) — never for
+   * sales/pitch copy.
+   */
+  nonRefundableDisclosure: "The $88 Entertainment & Event Fee is non-refundable.",
 } as const;
 
 /** The Carnival cabin-deposit step for the flagship sailing (per person). */

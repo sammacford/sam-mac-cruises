@@ -18,6 +18,7 @@ export function TermsPage() {
         {AGENCY.name} is a travel agency. When you book through us, your cruise contract is with
         the cruise line; our role is to arrange, advise, and look after your reservation.
       </p>
+      <p>{ENTERTAINMENT_FEE.nonRefundableDisclosure}</p>
       <p>
         [Final terms text is written at the launch gate, once the agency's credential arrangement
         is settled — including deposit, final-payment, and cancellation terms stated in full.]
@@ -50,6 +51,7 @@ export function FeeDisclosuresPage() {
       <section aria-label="Entertainment and event fee">
         <h2>Entertainment &amp; Event Fee — hosted group sailings</h2>
         <p>{ENTERTAINMENT_FEE.coversLine}</p>
+        <p>{ENTERTAINMENT_FEE.nonRefundableDisclosure}</p>
         <p>
           {AGENCY.name} is responsible only for that fee. Your cruise fare, taxes, and port fees
           are charged by the cruise line and are always itemized separately before you pay.

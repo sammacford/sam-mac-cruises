@@ -26,7 +26,11 @@ import { FeeDisclosuresPage, PrivacyPage, TermsPage } from "./Legal";
  * suite pins them on EVERY route, so a regression on any other surface —
  * Home, About, the legal pages, a deal card — fails the build instead of
  * shipping quietly. Rules pinned (WORK-LIST business facts):
- *  - the fee is never called "non-refundable" in public copy, anywhere
+ *  - the fee's non-refundable term, BOTH halves (Sam's rule + his Dec 17,
+ *    2026 clarification): it never leads the selling — ABSENT from every
+ *    sales/pitch surface — and it is disclosed BEFORE payment — PRESENT,
+ *    verbatim, on every pre-payment disclosure surface (Fee Disclosures,
+ *    Terms, and the Reserve flow's pre-payment step)
  *  - the fee is never described as holding a cabin, anywhere
  *  - no accreditation marks while the agency holds none (Phase 0 item 2)
  *  - no invented ratings or review language, anywhere
@@ -37,7 +41,10 @@ import { FeeDisclosuresPage, PrivacyPage, TermsPage } from "./Legal";
  *  - deal cards never show an invented fare
  */
 
-const ROUTES: { path: string; routePath: string; element: React.ReactNode }[] = [
+type RouteDef = { path: string; routePath: string; element: React.ReactNode };
+
+/** Sales/pitch surfaces — the non-refundable term never appears here. */
+const SALES_ROUTES: RouteDef[] = [
   { path: "/", routePath: "/", element: <HomePage /> },
   { path: "/search", routePath: "/search", element: <SearchResultsPage /> },
   {
@@ -45,18 +52,27 @@ const ROUTES: { path: string; routePath: string; element: React.ReactNode }[] = 
     routePath: "/sailing/:id",
     element: <SailingDetailPage />,
   },
+  { path: "/flagship", routePath: "/flagship", element: <FlagshipPage /> },
+  { path: "/about", routePath: "/about", element: <AboutPage /> },
+  { path: "/contact", routePath: "/contact", element: <ContactPage /> },
+  { path: "/privacy", routePath: "/privacy", element: <PrivacyPage /> },
+];
+
+/**
+ * Pre-payment disclosure surfaces — the non-refundable term MUST be stated
+ * here, plainly, before a person pays the $88.
+ */
+const DISCLOSURE_ROUTES: RouteDef[] = [
   {
     path: `/reserve/${FLAGSHIP_SAILING.id}`,
     routePath: "/reserve/:id",
     element: <ReservePage />,
   },
-  { path: "/flagship", routePath: "/flagship", element: <FlagshipPage /> },
-  { path: "/about", routePath: "/about", element: <AboutPage /> },
-  { path: "/contact", routePath: "/contact", element: <ContactPage /> },
   { path: "/terms", routePath: "/terms", element: <TermsPage /> },
-  { path: "/privacy", routePath: "/privacy", element: <PrivacyPage /> },
   { path: "/fees", routePath: "/fees", element: <FeeDisclosuresPage /> },
 ];
+
+const ROUTES: RouteDef[] = [...SALES_ROUTES, ...DISCLOSURE_ROUTES];
 
 function renderRoute(path: string, routePath: string, element: React.ReactNode) {
   return render(
@@ -76,15 +92,32 @@ function pageText(): string {
 
 describe("every route — standing copy rules", () => {
   for (const { path, routePath, element } of ROUTES) {
-    it(`${path}: never calls the fee non-refundable and never says it holds a cabin`, () => {
+    it(`${path}: never says the fee holds a cabin`, () => {
       const { unmount } = renderRoute(path, routePath, element);
       const text = pageText();
-      expect(text).not.toMatch(/non-refundable/i);
       expect(text).not.toMatch(/fee[^.]*hold(s|ing)? (a |your )?cabin/i);
       expect(text).not.toMatch(/hold(s|ing)? (a |your )?cabin[^.]*fee/i);
       unmount();
     });
+  }
 
+  for (const { path, routePath, element } of SALES_ROUTES) {
+    it(`${path}: sales copy never calls the fee non-refundable`, () => {
+      const { unmount } = renderRoute(path, routePath, element);
+      expect(pageText()).not.toMatch(/non-refundable/i);
+      unmount();
+    });
+  }
+
+  for (const { path, routePath, element } of DISCLOSURE_ROUTES) {
+    it(`${path}: discloses the fee's non-refundable term before payment, verbatim`, () => {
+      const { unmount } = renderRoute(path, routePath, element);
+      expect(pageText()).toContain(ENTERTAINMENT_FEE.nonRefundableDisclosure);
+      unmount();
+    });
+  }
+
+  for (const { path, routePath, element } of ROUTES) {
     it(`${path}: carries the public phone number in header and footer`, () => {
       const { unmount } = renderRoute(path, routePath, element);
       const occurrences = pageText().match(/713-201-4040/g) ?? [];

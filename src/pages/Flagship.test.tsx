@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { FlagshipPage } from "./Flagship";
 import { ReservePage } from "./Reserve";
-import { PUBLIC_COUNT_OFFSET, TRUE_BOOKED_COUNT } from "../data/site";
+import { ENTERTAINMENT_FEE, PUBLIC_COUNT_OFFSET, TRUE_BOOKED_COUNT } from "../data/site";
 
 function renderFlagship() {
   return render(
@@ -21,7 +21,7 @@ describe("FlagshipPage — the $88 fee wording rules", () => {
     expect(text).toContain("charged separately from your Carnival fare");
   });
 
-  it("never calls the fee non-refundable in page copy", () => {
+  it("never calls the fee non-refundable in sales copy", () => {
     renderFlagship();
     expect(document.body.textContent ?? "").not.toMatch(/non-refundable/i);
   });
@@ -58,7 +58,10 @@ describe("ReservePage — flagship deposit shell", () => {
     const text = document.body.textContent ?? "";
     expect(text).toContain("$150 per person");
     expect(text).toContain("May 22, 2027");
-    expect(text).not.toMatch(/non-refundable/i);
+    // Pre-payment disclosure (Sam, Dec 17, 2026): the Reserve flow is a
+    // disclosure surface — the fee's non-refundable term is stated here,
+    // before any payment, even though it never appears in sales copy.
+    expect(text).toContain(ENTERTAINMENT_FEE.nonRefundableDisclosure);
     // Shell honesty: reservations are taken by the agent until credentials land.
     expect(text).toContain("booking credentials are in place");
   });

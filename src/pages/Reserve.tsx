@@ -68,6 +68,11 @@ export function ReservePage() {
           </p>
         )}
         {isFlagship && <p>{ENTERTAINMENT_FEE.coversLine}</p>}
+        {/* Pre-payment disclosure (Sam, Dec 17, 2026): the fee's
+            non-refundable term is stated here, before any payment is
+            taken — it never appears in sales copy, but it is always
+            disclosed before a person pays the $88. */}
+        {isFlagship && <p>{ENTERTAINMENT_FEE.nonRefundableDisclosure}</p>}
       </section>
 
       <section aria-label="Reservation form placeholder">

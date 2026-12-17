@@ -16,8 +16,10 @@ import { PlaceholderImage } from "../components/PlaceholderImage";
  * Cruise. The $88 Entertainment & Event Fee is presented exactly per the
  * business facts: private parties/events only, separate from the Carnival
  * fare, never described as holding a cabin, never called "non-refundable"
- * in page copy. The booked count is the public count (true + 55). The
- * countdown runs off the real sailing date only.
+ * in sales copy like this page (the term is disclosed on the pre-payment
+ * surfaces — Fee Disclosures, Terms, Reserve — before anyone pays). The
+ * booked count is the public count (true + 55). The countdown runs off the
+ * real sailing date only.
  */
 export function FlagshipPage() {
   const s = FLAGSHIP_SAILING;
