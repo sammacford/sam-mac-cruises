@@ -16,10 +16,10 @@ export function SailingDetailPage() {
   if (!sailing) {
     return (
       <>
-        <h1>We couldn't find that sailing</h1>
+        <h1>We couldn&rsquo;t find that sailing</h1>
         <p>
           It may have sold out or been replaced. <Link to="/search">Browse current sailings</Link>{" "}
-          or call your agent.
+          or <Link to="/contact">send your agent a message</Link>.
         </p>
       </>
     );
@@ -36,7 +36,7 @@ export function SailingDetailPage() {
 
       <section aria-label="Itinerary">
         <h2>Day by day</h2>
-        <ol>
+        <ol className="itinerary-list">
           {sailing.itinerary.map((d) => (
             <li key={d.day}>
               <strong>
@@ -50,7 +50,7 @@ export function SailingDetailPage() {
 
       <section aria-label="Ship facts">
         <h2>About the ship</h2>
-        <dl>
+        <dl className="ship-facts">
           {sailing.shipFacts.map((f) => (
             <div key={f.label}>
               <dt>{f.label}</dt>
@@ -84,8 +84,11 @@ export function SailingDetailPage() {
       </section>
 
       <p>
-        <Link to={`/reserve/${sailing.id}`}>Reserve with a deposit</Link> — your final-payment date
-        is stated before checkout, and your total is itemized at every step.
+        <Link className="btn btn-primary" to={`/reserve/${sailing.id}`}>
+          Reserve with a deposit
+        </Link>{" "}
+        — your final-payment date is stated before checkout, and your total is itemized at every
+        step.
       </p>
     </>
   );

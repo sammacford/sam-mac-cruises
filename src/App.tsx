@@ -18,6 +18,7 @@ const router = createBrowserRouter([
       { path: "/sailing/:id", element: <SailingDetailPage /> },
       { path: "/reserve/:id", element: <ReservePage /> },
       { path: "/flagship", element: <FlagshipPage /> },
+      { path: "/houston-party-cruise-2027", element: <FlagshipPage /> },
       { path: "/about", element: <AboutPage /> },
       { path: "/contact", element: <ContactPage /> },
       { path: "/terms", element: <TermsPage /> },

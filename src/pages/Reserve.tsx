@@ -1,4 +1,4 @@
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { getSailing } from "../data/sailings";
 import {
   ENTERTAINMENT_FEE,
@@ -20,7 +20,13 @@ import { formatLongDate } from "../lib/countdown";
  */
 export function ReservePage() {
   const { id } = useParams();
+  const [params] = useSearchParams();
   const sailing = id ? getSailing(id) : undefined;
+  const travelersParam = Number(params.get("travelers"));
+  const travelers =
+    Number.isInteger(travelersParam) && travelersParam >= 1 && travelersParam <= 12
+      ? travelersParam
+      : null;
 
   if (!sailing) {
     return (
@@ -41,6 +47,12 @@ export function ReservePage() {
       <h1>Reserve: {sailing.title}</h1>
       <p>
         {sailing.ship} · {formatLongDate(sailing.departDate)} · from {sailing.departurePort}
+        {travelers ? (
+          <>
+            {" "}
+            · for {travelers} traveler{travelers === 1 ? "" : "s"}
+          </>
+        ) : null}
       </p>
 
       <ol className="reservation-steps" aria-label="Reservation steps">

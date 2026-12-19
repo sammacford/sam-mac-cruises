@@ -1,51 +1,35 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { AGENCY } from "../data/site";
+import { getSailing } from "../data/sailings";
+import { MessageForm } from "../components/MessageForm";
 
 /**
  * Contact (WORK-LIST item 12): the message form up front and a
  * response-time promise the agency keeps. No phone number appears on this
- * site (Sam's Dec 18, 2026 NO-PHONE rule). The form's delivery wiring
- * lands with the launch build; until then submitting it honestly says so
- * instead of pretending a message was sent.
+ * site (Sam's Dec 18, 2026 NO-PHONE rule) — the FAQ on the homepage
+ * answers "Why is there no phone number?" honestly. The form arrives
+ * pre-filled when a visitor starts from a sailing card or the hero
+ * reservation card (?sailing=&travelers=).
  */
 export function ContactPage() {
-  const [submitted, setSubmitted] = useState(false);
+  const [params] = useSearchParams();
+  const sailingParam = params.get("sailing") ?? undefined;
+  const travelersParam = Number(params.get("travelers"));
+  const initialValues = {
+    ...(sailingParam && getSailing(sailingParam) ? { sailingId: sailingParam } : {}),
+    ...(Number.isInteger(travelersParam) && travelersParam >= 1 && travelersParam <= 8
+      ? { travelers: travelersParam }
+      : {}),
+  };
 
   return (
     <>
       <h1>Contact {AGENCY.name}</h1>
-      <p>
+      <p className="lede">
         We answer during business hours, and every message gets a reply within one business day —
-        that's a promise we keep, not a slogan.
+        that&rsquo;s a promise we keep, not a slogan.
       </p>
-
-      {submitted ? (
-        <p role="status">
-          This form is being connected — please check back shortly so we don't miss you.
-        </p>
-      ) : (
-        <form
-          className="contact-form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSubmitted(true);
-          }}
-        >
-          <label>
-            Your name
-            <input name="name" required autoComplete="name" />
-          </label>
-          <label>
-            Phone or email
-            <input name="replyTo" required autoComplete="tel" />
-          </label>
-          <label>
-            What are you dreaming about?
-            <textarea name="message" rows={5} required />
-          </label>
-          <button type="submit">Send message</button>
-        </form>
-      )}
+      <MessageForm initialValues={initialValues} />
     </>
   );
 }

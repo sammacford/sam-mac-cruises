@@ -1,31 +1,41 @@
-import { AGENCY, HELD_ACCREDITATIONS } from "../data/site";
+import { HELD_ACCREDITATIONS } from "../data/site";
 
 /**
- * The trust row. Renders only what is true today: a named agency, a real
- * person answering messages, and the accreditations the agency actually
- * holds (Phase 0 item 2). No ratings, counts, or badges are invented —
- * when credentials land in HELD_ACCREDITATIONS they appear here
- * automatically.
+ * The 3-point trust strip (DESIGN-DIRECTION.md, Gemini's set, adopted):
+ * Named Houston Advisor · Agent-Confirmed Pricing · Deposit-First Options.
+ * Only what is true today — accreditations render only once the agency
+ * actually holds them (Phase 0 item 2), and no ratings or review counts
+ * are ever invented.
  */
+const TRUST_POINTS = [
+  {
+    title: "Named Houston Advisor",
+    body: "Booked personally by Sam Mac Ford — never a call center, never a stranger.",
+  },
+  {
+    title: "Agent-Confirmed Pricing",
+    body: "Every fare is confirmed by your agent and itemized in writing before you pay.",
+  },
+  {
+    title: "Deposit-First Options",
+    body: "Reserve with a deposit and pay the balance by a date you know up front.",
+  },
+] as const;
+
 export function TrustRow() {
   return (
-    <section className="trust-row" aria-label="Why you can trust Sam Mac Cruises">
-      <p>
-        <strong>A named agent, not a call center.</strong> {AGENCY.name} is run by Sam Mac Ford of{" "}
-        {AGENCY.eventsBrand} — {AGENCY.homeBase}.
-      </p>
-      <p>
-        <strong>A real person answers.</strong> Send a message through the contact page and you
-        will hear back from the person who booked your cruise.
-      </p>
-      <p>
-        <strong>Honest totals.</strong> Fare, taxes &amp; port fees, and any fee are itemized before
-        you pay anything — no surprises at checkout.
-      </p>
+    <section className="trust-strip" aria-label="Why you can trust Sam Mac Cruises">
+      {TRUST_POINTS.map((point) => (
+        <div key={point.title} className="trust-point">
+          <strong>{point.title}</strong>
+          <p>{point.body}</p>
+        </div>
+      ))}
       {HELD_ACCREDITATIONS.length > 0 && (
-        <p>
-          <strong>Accreditations:</strong> {HELD_ACCREDITATIONS.join(" · ")}
-        </p>
+        <div className="trust-point">
+          <strong>Accreditations</strong>
+          <p>{HELD_ACCREDITATIONS.join(" · ")}</p>
+        </div>
       )}
     </section>
   );
