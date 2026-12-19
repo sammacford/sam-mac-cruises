@@ -9,11 +9,16 @@
 export const AGENCY = {
   name: "Sam Mac Cruises",
   /**
-   * NO PHONE NUMBER anywhere on this site (Sam's rule, Dec 18, 2026: his
-   * number goes on no website listed on Sam Mac World, and this site will
-   * be listed). Contact is by the message form only. Do not re-add a phone
-   * field here.
+   * The agency's business line — (346) 291-1919, answered by Samo, Sam's
+   * AI assistant. Sam ordered it onto the site Dec 19, 2026 ("Give sam
+   * mac cruises a number right now"), superseding the Dec 18, 2026
+   * form-only rule for THIS site. This is the ONLY number that may appear
+   * here: Sam's personal number stays off this site absolutely (his
+   * Dec 18, 2026 rule for Sam Mac World-listed sites stands untouched for
+   * the personal number).
    */
+  phoneDisplay: "(346) 291-1919",
+  phoneHref: "tel:+13462911919",
   homeBase: "Houston, Texas",
   /** Parent brand behind the hosted group sailings. */
   eventsBrand: "Sam Mac Entertainment",

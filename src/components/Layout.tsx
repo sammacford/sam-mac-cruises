@@ -5,9 +5,11 @@ import { FLAGSHIP_SAILING } from "../data/sailings";
 
 /**
  * Site frame (Phase 2 design system, DESIGN-DIRECTION.md):
- *  - slim header: wordmark + a Message link. No phone number anywhere on
- *    this site (Sam's Dec 18, 2026 NO-PHONE rule).
- *  - footer: full navigation + the agency disclosure.
+ *  - slim header: wordmark + a call action for the agency's business line
+ *    (346) 291-1919 — the number as text on desktop, a call icon-button
+ *    on phones — + a Message link. The business line is on the site by
+ *    Sam's order of Dec 19, 2026; his personal number appears nowhere.
+ *  - footer: full navigation + the agency disclosure + the call line.
  *  - sticky mobile bottom bar ("Reserve your spot", >= 56px) that hides
  *    while a form is in use, and stays off the form pages themselves.
  */
@@ -40,9 +42,30 @@ export function Layout() {
           <Link to="/" className="brand">
             {AGENCY.name}
           </Link>
-          <Link to="/contact" className="btn btn-primary header-message">
-            Message us
-          </Link>
+          <div className="header-actions">
+            <a href={AGENCY.phoneHref} className="header-call">
+              Call {AGENCY.phoneDisplay}
+            </a>
+            <a
+              href={AGENCY.phoneHref}
+              className="header-call-icon"
+              aria-label={`Call ${AGENCY.name} at ${AGENCY.phoneDisplay}`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="22"
+                height="22"
+                fill="currentColor"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.4 11.4 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2Z" />
+              </svg>
+            </a>
+            <Link to="/contact" className="btn btn-primary header-message">
+              Message us
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -57,6 +80,10 @@ export function Layout() {
             A cruise travel agency in {AGENCY.homeBase}, run by Sam Mac Ford of{" "}
             {AGENCY.eventsBrand}. Every booking is handled personally by a named agent — send a
             message and you will hear back from the person who booked your cruise.
+          </p>
+          <p className="footer-contact">
+            Call <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a> — Samo, Sam&rsquo;s AI
+            assistant, answers cruise questions and takes messages on that line.
           </p>
           <nav aria-label="Site">
             <Link to="/search">Find a Cruise</Link>

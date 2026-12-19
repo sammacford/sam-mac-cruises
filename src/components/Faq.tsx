@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import {
+  AGENCY,
   ENTERTAINMENT_FEE,
   FLAGSHIP_CARNIVAL_DEPOSIT_PER_PERSON,
   FLAGSHIP_FINAL_PAYMENT_DATE,
@@ -8,11 +9,14 @@ import { formatLongDate } from "../lib/countdown";
 import { formatUSD } from "../lib/pricing";
 
 /**
- * The FAQ set (DESIGN-DIRECTION.md — ChatGPT's set, adopted, plus
- * Claude's "Why is there no phone number?"). Sales-surface rules apply:
- * the fee's refund term is never used here — it lives on the pre-payment
- * disclosure surfaces (Fee Disclosures, Terms, Reserve) — and the fee is
- * never described as holding a cabin.
+ * The FAQ set (DESIGN-DIRECTION.md — ChatGPT's set, adopted, plus the
+ * call-or-message entry). The last entry replaced "Why is there no phone
+ * number?" on Dec 19, 2026, when Sam ordered the agency's business line
+ * onto the site: it states truthfully that Samo, Sam's AI assistant,
+ * answers that line — it never claims a human does. Sales-surface rules
+ * apply: the fee's refund term is never used here — it lives on the
+ * pre-payment disclosure surfaces (Fee Disclosures, Terms, Reserve) —
+ * and the fee is never described as holding a cabin.
  */
 const FAQ_ITEMS: { question: string; answer: React.ReactNode }[] = [
   {
@@ -102,12 +106,14 @@ const FAQ_ITEMS: { question: string; answer: React.ReactNode }[] = [
     ),
   },
   {
-    question: "Why is there no phone number?",
+    question: "Can I call instead of messaging?",
     answer: (
       <p>
-        Because everything here is handled in writing, by a named agent. Send a message and Sam —
-        or a member of his team — replies personally, within one business day, with your quote and
-        next steps in writing, so nothing about your trip gets lost or misremembered.
+        Yes — call <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a>. That line is answered by
+        Samo, Sam&rsquo;s AI assistant: it answers questions about the cruise and takes a message
+        for Sam. If you&rsquo;d rather have everything in writing, the message form works just as
+        well — Sam replies personally, within one business day, with your quote and next steps in
+        writing, so nothing about your trip gets lost or misremembered.
       </p>
     ),
   },

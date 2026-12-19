@@ -192,6 +192,52 @@ section {
   font-size: 1rem;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+/* The business line as a quiet text action on wide screens… */
+.header-call {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  font-size: 1.05rem;
+  color: var(--navy);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.header-call:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* …and as an icon button on phones. */
+.header-call-icon {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border: 2px solid var(--navy);
+  border-radius: 999px;
+  color: var(--navy);
+}
+
+@media (max-width: 760px) {
+  .header-call {
+    display: none;
+  }
+
+  .header-call-icon {
+    display: inline-flex;
+  }
+}
+
 main {
   flex: 1;
   width: 100%;
@@ -243,6 +289,43 @@ main > h1:first-child {
   color: #c9d4e4;
   font-size: 0.98rem;
   max-width: 46rem;
+}
+
+.footer-contact a {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* ---------- call block / call line (the business line, Sam's Dec 19, 2026 order) ---------- */
+
+.call-block {
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--sand);
+  padding: 1.25rem 1.4rem;
+  margin: 1.5rem 0 2rem;
+  max-width: 46rem;
+}
+
+.call-block h2 {
+  margin-top: 0;
+}
+
+.call-block a {
+  font-weight: 700;
+  color: var(--navy);
+  white-space: nowrap;
+}
+
+.hero .call-line {
+  margin-top: 1rem;
+  font-size: 1.05rem;
+}
+
+.hero .call-line a {
+  color: var(--gold);
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* ---------- sticky mobile bottom bar ---------- */

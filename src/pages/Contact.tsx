@@ -4,12 +4,14 @@ import { getSailing } from "../data/sailings";
 import { MessageForm } from "../components/MessageForm";
 
 /**
- * Contact (WORK-LIST item 12): the message form up front and a
- * response-time promise the agency keeps. No phone number appears on this
- * site (Sam's Dec 18, 2026 NO-PHONE rule) — the FAQ on the homepage
- * answers "Why is there no phone number?" honestly. The form arrives
- * pre-filled when a visitor starts from a sailing card or the hero
- * reservation card (?sailing=&travelers=).
+ * Contact (WORK-LIST item 12): a call block for the agency's business
+ * line up front, then the message form and a response-time promise the
+ * agency keeps. The number is (346) 291-1919 — Sam ordered it onto the
+ * site Dec 19, 2026 — and it is answered by Samo, Sam's AI assistant;
+ * the copy says exactly that and never claims a human answers the line.
+ * Sam's personal number appears nowhere. The form arrives pre-filled
+ * when a visitor starts from a sailing card or the hero reservation
+ * card (?sailing=&travelers=).
  */
 export function ContactPage() {
   const [params] = useSearchParams();
@@ -29,6 +31,14 @@ export function ContactPage() {
         We answer during business hours, and every message gets a reply within one business day —
         that&rsquo;s a promise we keep, not a slogan.
       </p>
+      <div className="call-block">
+        <h2>Prefer to talk?</h2>
+        <p>
+          Call <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a>. That line is answered by
+          Samo, Sam&rsquo;s AI assistant — it answers cruise questions and takes a message for
+          Sam. Rather have it in writing? The form below works just as well.
+        </p>
+      </div>
       <MessageForm initialValues={initialValues} />
     </>
   );

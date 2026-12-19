@@ -5,6 +5,7 @@ import { Layout } from "../components/Layout";
 import { DealCard } from "../components/DealCard";
 import { FLAGSHIP_SAILING } from "../data/sailings";
 import {
+  AGENCY,
   ENTERTAINMENT_FEE,
   HELD_ACCREDITATIONS,
   TESTIMONIALS,
@@ -37,10 +38,18 @@ import { FeeDisclosuresPage, PrivacyPage, TermsPage } from "./Legal";
  *  - the public booked count (true + 55) is the same on every surface
  *  - the approved $88 fee sentence appears verbatim wherever the fee is
  *    explained
- *  - Sam's phone number appears nowhere on any page (Dec 18, 2026
- *    NO-PHONE rule for Sam Mac World-listed sites)
+ *  - the phone rules (Sam's order, Dec 19, 2026 — "Give sam mac cruises
+ *    a number right now"): the agency's business line (346) 291-1919 IS
+ *    present on Home, Flagship, and Contact; NO OTHER phone-shaped
+ *    number appears anywhere (the sweep whitelists exactly this one
+ *    number, in its display form in text and its tel: form in links);
+ *    and Sam's personal number appears nowhere on any page — his
+ *    Dec 18, 2026 rule stands untouched for the personal number
  *  - deal cards never show an invented fare
  */
+
+/** Any phone-shaped run of digits: (xxx) xxx-xxxx and its separator kin. */
+const PHONE_SHAPED = /(?:\+?1[\s.\-]?)?\(?\d{3}\)?[\s.\-]\d{3}[\s.\-]\d{4}/g;
 
 type RouteDef = { path: string; routePath: string; element: React.ReactNode };
 
@@ -119,10 +128,26 @@ describe("every route — standing copy rules", () => {
   }
 
   for (const { path, routePath, element } of ROUTES) {
-    it(`${path}: carries no phone number in any form`, () => {
+    it(`${path}: Sam's personal number appears nowhere, in any form`, () => {
       const { unmount } = renderRoute(path, routePath, element);
       const occurrences = pageText().match(/713-201-4040|7132014040|\+1\s?713/g) ?? [];
       expect(occurrences.length).toBe(0);
+      unmount();
+    });
+
+    it(`${path}: no phone-shaped number other than the business line`, () => {
+      const { unmount } = renderRoute(path, routePath, element);
+      // Every phone-shaped match in the page text must be the business
+      // number itself, in its one display form.
+      const matches = pageText().match(PHONE_SHAPED) ?? [];
+      expect(matches.length).toBeGreaterThan(0);
+      for (const match of matches) expect(match).toBe(AGENCY.phoneDisplay);
+      // And every tel: link must dial exactly that line.
+      const telHrefs = Array.from(document.querySelectorAll('a[href^="tel:"]')).map((a) =>
+        a.getAttribute("href"),
+      );
+      expect(telHrefs.length).toBeGreaterThan(0);
+      for (const href of telHrefs) expect(href).toBe(AGENCY.phoneHref);
       unmount();
     });
 
@@ -139,6 +164,18 @@ describe("every route — standing copy rules", () => {
       unmount();
     });
   }
+});
+
+describe("the business number is present where Sam ordered it (Dec 19, 2026)", () => {
+  it("appears on Home, Flagship, and Contact", () => {
+    const phoneRoutes = ROUTES.filter((r) => ["/", "/flagship", "/contact"].includes(r.path));
+    expect(phoneRoutes).toHaveLength(3);
+    for (const { path, routePath, element } of phoneRoutes) {
+      const { unmount } = renderRoute(path, routePath, element);
+      expect(pageText()).toContain(AGENCY.phoneDisplay);
+      unmount();
+    }
+  });
 });
 
 describe("the public booked count is the same everywhere", () => {

@@ -46,6 +46,10 @@ export function FlagshipPage() {
             {s.nights} nights · {s.departurePort} to {s.portsOfCall.join(", ")}
           </p>
           <ReservationCard />
+          <p className="call-line">
+            Questions first? Call <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a> — Samo,
+            Sam&rsquo;s AI assistant, answers that line and takes messages.
+          </p>
           <p className="booked-count">{publicBookedCount()} people are already booked.</p>
         </div>
       </section>

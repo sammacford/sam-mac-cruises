@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { Layout } from "../components/Layout";
 import { MessageForm } from "../components/MessageForm";
 import { ReservationCard } from "../components/ReservationCard";
-import { ENTERTAINMENT_FEE } from "../data/site";
+import { AGENCY, ENTERTAINMENT_FEE } from "../data/site";
 import { HomePage } from "./Home";
 import { FlagshipPage } from "./Flagship";
 
@@ -13,7 +13,7 @@ import { FlagshipPage } from "./Flagship";
  * Sam's copy rules on every route; this suite pins the design's own
  * promises: the flagship-led hero with Claude's reservation card, the
  * split-cost transparency box, dollar-free cabin cards, the honest
- * no-phone FAQ, the fee-understanding checkbox, and the sticky bar.
+ * call-or-message FAQ, the fee-understanding checkbox, and the sticky bar.
  */
 
 function renderHome() {
@@ -52,7 +52,7 @@ describe("Home — the design direction, in order", () => {
       "Four steps, no surprises",
       "Plan your cruise with Sam Mac.",
       "More ways to sail",
-      "Why is there no phone number?",
+      "Can I call instead of messaging?",
       "Tell Sam where you want to go",
     ];
     const positions = order.map((marker) => text.indexOf(marker));
@@ -148,6 +148,24 @@ describe("FlagshipPage — the design system applied", () => {
     expect(text).toContain("Two separate costs — nothing bundled, nothing hidden");
     expect(text).toContain("Not sure — let Sam recommend");
     expect(text).not.toMatch(/days until we sail/i);
+  });
+
+  it("carries the call line beside the reservation card, answered-by-Samo wording intact", () => {
+    render(
+      <MemoryRouter>
+        <FlagshipPage />
+      </MemoryRouter>,
+    );
+    const text = document.body.textContent ?? "";
+    // The call line sits with the reservation card in the hero, ahead of
+    // the booked count, and says plainly who answers the line.
+    const cardAt = text.indexOf("Start my reservation");
+    const callAt = text.indexOf(AGENCY.phoneDisplay);
+    const countAt = text.indexOf("people are already booked");
+    expect(cardAt).toBeGreaterThan(-1);
+    expect(callAt).toBeGreaterThan(cardAt);
+    expect(callAt).toBeLessThan(countAt);
+    expect(text).toContain("Samo, Sam’s AI assistant, answers that line");
   });
 });
 

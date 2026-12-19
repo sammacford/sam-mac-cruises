@@ -2,19 +2,28 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { Layout } from "../components/Layout";
+import { AGENCY } from "../data/site";
 import { HomePage } from "./Home";
 import { SearchResultsPage } from "./SearchResults";
 
 describe("Layout", () => {
-  it("carries no phone number anywhere (Sam's Dec 18, 2026 NO-PHONE rule)", () => {
+  it("carries the business number — and only that number (Sam's Dec 19, 2026 order)", () => {
     render(
       <MemoryRouter>
         <Layout />
       </MemoryRouter>,
     );
     const text = document.body.textContent ?? "";
+    // The agency's business line is present (header + footer)…
+    expect(text).toContain(AGENCY.phoneDisplay);
+    // …every tel: link on the page dials exactly that line…
+    const telHrefs = Array.from(document.querySelectorAll('a[href^="tel:"]')).map((a) =>
+      a.getAttribute("href"),
+    );
+    expect(telHrefs.length).toBeGreaterThan(0);
+    for (const href of telHrefs) expect(href).toBe(AGENCY.phoneHref);
+    // …and Sam's personal number appears nowhere, in any form.
     expect(text).not.toMatch(/713-201-4040|7132014040|\+1\s?713/);
-    expect(document.querySelector('a[href^="tel:"]')).toBeNull();
   });
 
   it("shows no accreditation marks while the agency holds none", () => {
