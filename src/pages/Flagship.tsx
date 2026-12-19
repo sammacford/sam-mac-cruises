@@ -90,8 +90,8 @@ export function FlagshipPage() {
           </li>
         </ol>
         <p>
-          <Link to={`/reserve/${s.id}`}>Start your reservation</Link> · Questions? Call{" "}
-          <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a>.
+          <Link to={`/reserve/${s.id}`}>Start your reservation</Link> · Questions?{" "}
+          <Link to="/contact">Send a message</Link>.
         </p>
       </section>
     </>

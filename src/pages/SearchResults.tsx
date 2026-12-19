@@ -1,6 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { CURATED_SAILINGS } from "../data/sailings";
-import { AGENCY } from "../data/site";
 import { criteriaFromSearchParams, filterSailings } from "../lib/search";
 import { DealCard } from "../components/DealCard";
 import { SearchBar } from "../components/SearchBar";
@@ -35,8 +34,7 @@ export function SearchResultsPage() {
           <h2>No curated sailing matches that search yet</h2>
           <p>
             We add sailings by hand so every price we show is real. Tell us where you want to go and
-            your agent will price it for you — call{" "}
-            <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a> or{" "}
+            your agent will price it for you —{" "}
             <Link to="/contact">send a message</Link>.
           </p>
         </section>

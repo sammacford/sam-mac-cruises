@@ -6,13 +6,15 @@ import { HomePage } from "./Home";
 import { SearchResultsPage } from "./SearchResults";
 
 describe("Layout", () => {
-  it("puts the public phone number in the header and the footer", () => {
+  it("carries no phone number anywhere (Sam's Dec 18, 2026 NO-PHONE rule)", () => {
     render(
       <MemoryRouter>
         <Layout />
       </MemoryRouter>,
     );
-    expect(screen.getAllByText(/713-201-4040/).length).toBeGreaterThanOrEqual(2);
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/713-201-4040|7132014040|\+1\s?713/);
+    expect(document.querySelector('a[href^="tel:"]')).toBeNull();
   });
 
   it("shows no accreditation marks while the agency holds none", () => {

@@ -8,9 +8,12 @@
 
 export const AGENCY = {
   name: "Sam Mac Cruises",
-  /** Sam's public business phone. Shown in the header and footer of every page. */
-  phoneDisplay: "713-201-4040",
-  phoneHref: "tel:+17132014040",
+  /**
+   * NO PHONE NUMBER anywhere on this site (Sam's rule, Dec 18, 2026: his
+   * number goes on no website listed on Sam Mac World, and this site will
+   * be listed). Contact is by the message form only. Do not re-add a phone
+   * field here.
+   */
   homeBase: "Houston, Texas",
   /** Parent brand behind the hosted group sailings. */
   eventsBrand: "Sam Mac Entertainment",

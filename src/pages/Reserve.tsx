@@ -1,7 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { getSailing } from "../data/sailings";
 import {
-  AGENCY,
   ENTERTAINMENT_FEE,
   FLAGSHIP_CARNIVAL_DEPOSIT_PER_PERSON,
   FLAGSHIP_FINAL_PAYMENT_DATE,
@@ -28,8 +27,8 @@ export function ReservePage() {
       <>
         <h1>We couldn't find that sailing</h1>
         <p>
-          <Link to="/search">Browse current sailings</Link> or call{" "}
-          <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a>.
+          <Link to="/search">Browse current sailings</Link> or{" "}
+          <Link to="/contact">send a message</Link>.
         </p>
       </>
     );
@@ -79,8 +78,7 @@ export function ReservePage() {
         <h2>Start your reservation</h2>
         <p>
           Online reservations open once the agency's booking credentials are in place. Until then,
-          your agent takes your reservation personally — call{" "}
-          <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a> or{" "}
+          your agent takes your reservation personally —{" "}
           <Link to="/contact">send a message</Link> and Sam's team will hold your place in line and
           confirm your itemized total.
         </p>

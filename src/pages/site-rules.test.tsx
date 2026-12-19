@@ -37,7 +37,8 @@ import { FeeDisclosuresPage, PrivacyPage, TermsPage } from "./Legal";
  *  - the public booked count (true + 55) is the same on every surface
  *  - the approved $88 fee sentence appears verbatim wherever the fee is
  *    explained
- *  - every page is within one tap of the public phone number
+ *  - Sam's phone number appears nowhere on any page (Dec 18, 2026
+ *    NO-PHONE rule for Sam Mac World-listed sites)
  *  - deal cards never show an invented fare
  */
 
@@ -118,10 +119,10 @@ describe("every route — standing copy rules", () => {
   }
 
   for (const { path, routePath, element } of ROUTES) {
-    it(`${path}: carries the public phone number in header and footer`, () => {
+    it(`${path}: carries no phone number in any form`, () => {
       const { unmount } = renderRoute(path, routePath, element);
-      const occurrences = pageText().match(/713-201-4040/g) ?? [];
-      expect(occurrences.length).toBeGreaterThanOrEqual(2);
+      const occurrences = pageText().match(/713-201-4040|7132014040|\+1\s?713/g) ?? [];
+      expect(occurrences.length).toBe(0);
       unmount();
     });
 

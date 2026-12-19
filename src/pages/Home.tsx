@@ -81,8 +81,7 @@ export function HomePage() {
       <section className="contact-strip">
         <h2>Talk to your agent</h2>
         <p>
-          Call <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a> or{" "}
-          <Link to="/contact">send a message</Link>.
+          <Link to="/contact">Send a message</Link> and your agent will get right back to you.
         </p>
       </section>
     </>

@@ -2,10 +2,11 @@ import { useState } from "react";
 import { AGENCY } from "../data/site";
 
 /**
- * Contact (WORK-LIST item 12): the phone number up front, a form, and a
- * response-time promise the agency keeps. The form's delivery wiring lands
- * with the launch build; until then submitting it honestly tells the
- * visitor to call instead of pretending a message was sent.
+ * Contact (WORK-LIST item 12): the message form up front and a
+ * response-time promise the agency keeps. No phone number appears on this
+ * site (Sam's Dec 18, 2026 NO-PHONE rule). The form's delivery wiring
+ * lands with the launch build; until then submitting it honestly says so
+ * instead of pretending a message was sent.
  */
 export function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
@@ -13,9 +14,6 @@ export function ContactPage() {
   return (
     <>
       <h1>Contact {AGENCY.name}</h1>
-      <p className="contact-phone">
-        Call us: <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a>
-      </p>
       <p>
         We answer during business hours, and every message gets a reply within one business day —
         that's a promise we keep, not a slogan.
@@ -23,7 +21,7 @@ export function ContactPage() {
 
       {submitted ? (
         <p role="status">
-          This form is being connected — please call {AGENCY.phoneDisplay} so we don't miss you.
+          This form is being connected — please check back shortly so we don't miss you.
         </p>
       ) : (
         <form

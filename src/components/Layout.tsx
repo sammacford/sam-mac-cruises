@@ -2,10 +2,10 @@ import { Link, Outlet } from "react-router-dom";
 import { AGENCY } from "../data/site";
 
 /**
- * Site frame. Category rule: a real phone number in the header and the
- * footer, and no page more than one tap from a phone number or a contact
- * form. Visual design comes after the team consultation — this is
- * structure only.
+ * Site frame. No page is more than one tap from the contact form. Sam's
+ * phone number appears nowhere on this site (his Dec 18, 2026 NO-PHONE
+ * rule for Sam Mac World-listed sites). Visual design comes after the
+ * team consultation — this is structure only.
  */
 export function Layout() {
   return (
@@ -20,9 +20,6 @@ export function Layout() {
           <Link to="/about">Why Book With Us</Link>
           <Link to="/contact">Contact</Link>
         </nav>
-        <a className="header-phone" href={AGENCY.phoneHref}>
-          Call {AGENCY.phoneDisplay}
-        </a>
       </header>
 
       <main>
@@ -35,7 +32,6 @@ export function Layout() {
             <strong>{AGENCY.name}</strong> — {AGENCY.homeBase}
           </p>
           <p>
-            Call us: <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a> ·{" "}
             <Link to="/contact">Send a message</Link>
           </p>
         </section>

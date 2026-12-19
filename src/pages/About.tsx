@@ -49,7 +49,7 @@ export function AboutPage() {
         <ul>
           <li>Every price we publish is verified by hand at the price on the card.</li>
           <li>No fee is ever described as something it isn't, and nothing is hidden in fine print.</li>
-          <li>When you call {AGENCY.phoneDisplay}, you reach the agency — and we call back when we say we will.</li>
+          <li>When you reach out, you reach the agency — and we reply when we say we will.</li>
         </ul>
         <p>
           Ready when you are: <Link to="/search">find a cruise</Link>, see the{" "}
