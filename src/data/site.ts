@@ -75,12 +75,56 @@ export function publicBookedCount(trueCount: number = TRUE_BOOKED_COUNT): number
   return trueCount + PUBLIC_COUNT_OFFSET;
 }
 
+/** The hosted party cruise's own site — details and booking for the flagship live there. */
+export const SMECRUISE_URL = "https://smecruise.com";
+
 /**
- * Accreditations the agency actually holds. EMPTY until Phase 0 item 2
- * (agency credentials) is settled — the trust row renders only what is
- * listed here, and may never display a mark the agency does not hold.
+ * Host-agency credentials — REAL as of Dec 19, 2026 (Sam's enrollment in
+ * Outside Agents, Advanced plan, username sammacford). Wording discipline
+ * (DESIGN-DIRECTION-CORRECTED-2026-12-19.md, Trust section — worded
+ * exactly, do not soften or inflate):
+ *  - the claim is MEMBERSHIP in the host agency + the host's standing
+ *  - Sam personally holds NO CLIA card or IATAN accreditation of his own,
+ *    and the site never claims he does — the words CLIA/IATAN never
+ *    appear in site copy at all, so no reader can mistake the claim
+ *  - the retired "we don't hold industry accreditations yet" honest-box
+ *    copy is gone; the guard pin now asserts THIS discipline instead
  */
-export const HELD_ACCREDITATIONS: readonly string[] = [];
+export const HOST_AGENCY = {
+  name: "Outside Agents",
+  /** The membership claim, verbatim from the corrected direction. */
+  membershipLine:
+    "Sam Mac Cruises is a member of Outside Agents, a national host agency — booking credentials, preferred supplier access and group rates through the host from day one.",
+  /** How the customer's deposit is handled — stated plainly. */
+  depositLine:
+    "Your deposit is processed directly with the cruise line — never held in a personal account.",
+  /** The written-confirmation promise. */
+  writtenConfirmationLine:
+    "Every quote confirmed in writing, all-in — fare, taxes and port fees itemized — before you pay a dollar.",
+} as const;
+
+/**
+ * Why book with Sam — the honest comparison points (corrected direction).
+ * No promise of lower prices or perks the agency cannot support.
+ */
+export const WHY_BOOK_WITH_SAM: readonly { title: string; body: string }[] = [
+  {
+    title: "More choices across lines",
+    body: "A cruise line's own site sells you that line. Sam shops every major line for the trip you actually described — the right ship matters more than the familiar logo.",
+  },
+  {
+    title: "Written all-in confirmation",
+    body: "Fare, taxes and port fees itemized in writing before you pay a dollar — the all-in number, not a teaser rate with surprises at checkout.",
+  },
+  {
+    title: "One human, quote to sailaway",
+    body: "The person who quotes your cruise books it, watches it, and answers when you call during the trip. No call center, no starting over with a stranger.",
+  },
+  {
+    title: "Host-agency supplier access",
+    body: "Through Outside Agents, Sam books with the cruise lines' agent programs — preferred supplier access and group rates a lone traveler booking direct never sees.",
+  },
+];
 
 /**
  * Real testimonials only. EMPTY until real, attributable customer words are

@@ -1,12 +1,13 @@
 /*
- * Sam Mac Cruises — Phase 2 design system.
+ * Sam Mac Cruises — design system.
  *
- * Governed by ~/workspace/sam-mac-cruises/DESIGN-DIRECTION.md (the merged
- * team direction, Dec 19, 2026):
- *  - Deep Gulf Navy #0B2545 (text, header, footer, buttons)
+ * Governed by ~/workspace/sam-mac-cruises/DESIGN-DIRECTION-CORRECTED-
+ * 2026-12-19.md (the corrected direction, Dec 19, 2026):
+ *  - Deep Gulf Navy #0B2545 (text, header, footer)
  *  - Warm Ivory #FAF6EF (backgrounds)
- *  - Burnished Gold #C69C47 — ACCENT ONLY: rules, eyebrows on navy, badge
- *    borders, the fee card's border. Never a text or button background.
+ *  - Burnished Gold #C69C47 — accent + primary buttons; never a text
+ *    background
+ *  - Ocean Teal #176B73 — secondary accent for tags and highlights
  *  - Soft Sand #F1EDE4 (transparency box, advisor card surfaces)
  *  - Fraunces display + Inter body; body >= 18px on mobile, line-height
  *    ~1.55; tap targets >= 48px; prices large with tabular figures.
@@ -17,6 +18,7 @@
   --navy-deep: #071a33;
   --ivory: #faf6ef;
   --gold: #c69c47;
+  --teal: #176b73;
   --sand: #f1ede4;
   --ink-soft: #41546e;
   --line: #ddd2bd;
@@ -114,12 +116,15 @@ img {
 }
 
 .btn-primary {
-  background: var(--navy);
-  color: var(--ivory);
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--navy);
 }
 
 .btn-primary:hover {
-  background: var(--navy-deep);
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--ivory);
 }
 
 .btn-on-dark {
@@ -186,10 +191,45 @@ section {
   min-height: 48px;
 }
 
-.header-message {
+.header-plan {
   min-height: 48px;
   padding: 0.55rem 1.3rem;
   font-size: 1rem;
+  white-space: nowrap;
+}
+
+/* The agency nav — its own row under the header bar, scrollable on phones. */
+.site-nav {
+  border-top: 1px solid var(--line);
+}
+
+.site-nav-inner {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  display: flex;
+  gap: 0.25rem 1.6rem;
+  overflow-x: auto;
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--navy);
+}
+
+.site-nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.footer-host {
+  max-width: 46rem;
 }
 
 .header-actions {
@@ -444,80 +484,60 @@ main > h1:first-child {
   margin-top: 1rem;
 }
 
-/* ---------- reservation card ---------- */
-
-.reservation-card {
-  background: var(--ivory);
-  color: var(--navy);
-  border-radius: var(--radius);
-  border-top: 4px solid var(--gold);
-  padding: 1.4rem;
-  margin-top: 1.6rem;
-  max-width: 36rem;
-  box-shadow: 0 18px 40px rgba(7, 26, 51, 0.35);
+/* Split hero (corrected direction): photography leads on one side,
+   Sam's portrait + advisor intro inside the hero block itself. */
+.hero-split {
+  padding-bottom: 0;
 }
 
-.reservation-card h2 {
-  font-size: 1.35rem;
-  margin-bottom: 1rem;
+.hero-grid {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.25rem 2.5rem;
+  display: grid;
+  gap: 1.75rem;
 }
 
-.reservation-card label {
+@media (min-width: 900px) {
+  .hero-grid {
+    grid-template-columns: 1.05fr 1fr;
+    align-items: center;
+  }
+}
+
+.hero-actions {
   display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-weight: 600;
-  font-size: 0.98rem;
-  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 1.25rem 0 1.5rem;
 }
 
-.reservation-card select,
-.reservation-card input {
-  min-height: 48px;
-}
-
-.stepper {
+.advisor-intro {
   display: flex;
-  align-items: center;
   gap: 1rem;
+  align-items: center;
+  border-top: 1px solid rgba(250, 246, 239, 0.3);
+  padding-top: 1.25rem;
+  max-width: 34rem;
 }
 
-.stepper button {
-  width: 48px;
-  height: 48px;
+.advisor-intro .image-placeholder {
+  width: 5.5rem;
+  height: 5.5rem;
+  min-height: 0;
+  flex: none;
+  padding: 0.5rem;
+  font-size: 0.78rem;
   border-radius: 50%;
-  border: 2px solid var(--navy);
-  background: transparent;
-  color: var(--navy);
-  font-size: 1.4rem;
-  line-height: 1;
-  cursor: pointer;
 }
 
-.stepper button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.stepper-value {
-  font-weight: 600;
-  min-width: 7.5rem;
-  text-align: center;
-}
-
-.reservation-card .btn {
-  width: 100%;
-  margin: 0.4rem 0 1rem;
-}
-
-.reservation-card .price-line {
-  margin-bottom: 0.4rem;
-}
-
-.reservation-note {
-  font-size: 0.95rem;
-  color: var(--ink-soft);
+.advisor-intro p {
   margin: 0;
+  font-size: 1rem;
+}
+
+.hero-photo .image-placeholder {
+  min-height: 17rem;
 }
 
 /* ---------- trust strip ---------- */
@@ -549,7 +569,13 @@ main > h1:first-child {
 
 @media (min-width: 760px) {
   .trust-strip {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .trust-strip {
+    grid-template-columns: repeat(4, 1fr);
   }
 }
 
@@ -642,57 +668,6 @@ main > h1:first-child {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- cabin cards ---------- */
-
-.cabin-grid {
-  display: grid;
-  gap: 1rem;
-  margin-top: 1.25rem;
-}
-
-@media (min-width: 760px) {
-  .cabin-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (min-width: 1020px) {
-  .cabin-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-
-.cabin-card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  background: #fffdf8;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.cabin-card h3 {
-  margin: 0;
-}
-
-.cabin-card p {
-  margin: 0;
-}
-
-.cabin-card .cabin-price-note {
-  font-weight: 600;
-}
-
-.cabin-card .btn {
-  margin-top: auto;
-}
-
-.cabin-card-recommend {
-  border: 2.5px solid var(--gold);
-  background: var(--sand);
-}
-
 /* ---------- steps ---------- */
 
 .steps-list {
@@ -771,7 +746,7 @@ main > h1:first-child {
   }
 }
 
-.honest-box {
+.credentials-box {
   border: 2px solid var(--navy);
   border-radius: var(--radius);
   padding: 1.25rem 1.4rem;
@@ -779,117 +754,12 @@ main > h1:first-child {
   margin-top: 1.5rem;
 }
 
-.honest-box h3 {
+.credentials-box h3 {
   font-size: 1.2rem;
 }
 
-.honest-box p:last-child {
+.credentials-box p:last-child {
   margin-bottom: 0;
-}
-
-/* ---------- deal cards / shelf ---------- */
-
-.deal-grid {
-  display: grid;
-  gap: 1.25rem;
-  margin-top: 1.25rem;
-}
-
-@media (min-width: 760px) {
-  .deal-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-.deal-card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: #fffdf8;
-  display: flex;
-  flex-direction: column;
-}
-
-.deal-card .image-placeholder {
-  border: none;
-  border-radius: 0;
-}
-
-.deal-card-body {
-  padding: 1.2rem 1.3rem 1.4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  flex: 1;
-}
-
-.deal-card h3 {
-  margin: 0;
-}
-
-.deal-card h3 a {
-  text-decoration: none;
-}
-
-.deal-card p {
-  margin: 0;
-}
-
-.deal-card-meta {
-  color: var(--ink-soft);
-  font-size: 0.98rem;
-}
-
-.deal-card-rate {
-  align-self: flex-start;
-  border: 1.5px solid var(--gold);
-  border-radius: 999px;
-  padding: 0.15rem 0.8rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.deal-card-actions {
-  margin-top: auto;
-  padding-top: 0.6rem;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: center;
-}
-
-.deal-card-save {
-  min-height: 48px;
-  padding: 0.5rem 1.1rem;
-  border-radius: 999px;
-  border: 2px solid var(--navy);
-  background: transparent;
-  color: var(--navy);
-  font: inherit;
-  font-size: 0.98rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.category-card {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 1.25rem;
-  background: #fffdf8;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.category-card h3,
-.category-card p {
-  margin: 0;
-}
-
-.category-card .btn {
-  margin-top: auto;
 }
 
 /* ---------- FAQ ---------- */
@@ -926,7 +796,7 @@ main > h1:first-child {
 
 /* ---------- forms ---------- */
 
-.message-form,
+.conversation-form,
 .contact-form {
   display: flex;
   flex-direction: column;
@@ -934,9 +804,8 @@ main > h1:first-child {
   max-width: 38rem;
 }
 
-.message-form label,
-.contact-form label,
-.search-bar label {
+.conversation-form label,
+.contact-form label {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -944,14 +813,11 @@ main > h1:first-child {
   font-size: 1rem;
 }
 
-.message-form input,
-.message-form select,
-.message-form textarea,
+.conversation-form input,
+.conversation-form select,
+.conversation-form textarea,
 .contact-form input,
-.contact-form textarea,
-.search-bar input,
-.search-bar select,
-.reservation-card select {
+.contact-form textarea {
   font: inherit;
   font-size: 1.05rem;
   color: var(--navy);
@@ -963,7 +829,7 @@ main > h1:first-child {
   width: 100%;
 }
 
-.message-form textarea,
+.conversation-form textarea,
 .contact-form textarea {
   min-height: auto;
 }
@@ -1001,36 +867,6 @@ main > h1:first-child {
   font-size: 1.3rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-/* ---------- search ---------- */
-
-.search-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.9rem;
-  align-items: end;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: #fffdf8;
-  margin: 1.25rem 0 1.5rem;
-}
-
-.search-bar label {
-  flex: 1 1 10rem;
-}
-
-.search-bar button {
-  min-height: 48px;
-  padding: 0.7rem 1.5rem;
-  border-radius: 999px;
-  border: 2px solid var(--navy);
-  background: var(--navy);
-  color: var(--ivory);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
 }
 
 /* ---------- sailing / reserve detail ---------- */
@@ -1096,7 +932,6 @@ main > h1:first-child {
   background: #fffdf8;
 }
 
-.countdown,
 .booked-count {
   font-weight: 600;
 }
@@ -1126,4 +961,283 @@ main > h1:first-child {
   h2 {
     font-size: 2.1rem;
   }
+}
+
+/* ---------- browse cards (lines / destinations / experiences) ---------- */
+
+.browse-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 760px) {
+  .browse-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  .browse-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.browse-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.browse-card h3,
+.browse-card p {
+  margin: 0;
+}
+
+.best-for {
+  align-self: flex-start;
+  background: var(--teal);
+  color: var(--ivory);
+  border-radius: 999px;
+  padding: 0.2rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.browse-card-actions {
+  margin-top: auto;
+  padding-top: 0.7rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+  align-items: center;
+}
+
+.browse-guide-link {
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+.cue-list {
+  margin: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.cue-list dt {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.cue-list dd {
+  margin: 0;
+  font-size: 0.99rem;
+}
+
+.cue-list-wide {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  margin: 1.25rem 0;
+}
+
+/* ---------- why book / how it works ---------- */
+
+.why-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 760px) {
+  .why-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.why-point {
+  border-top: 3px solid var(--teal);
+  background: #fffdf8;
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 1.15rem 1.25rem;
+}
+
+.why-point h3 {
+  margin-bottom: 0.35rem;
+}
+
+.why-point p {
+  margin: 0;
+  font-size: 1rem;
+}
+
+@media (min-width: 900px) {
+  .steps-list.steps-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---------- hosted sailing band ---------- */
+
+.hosted-band {
+  background: var(--navy);
+  color: var(--ivory);
+  margin-left: -1.25rem;
+  margin-right: -1.25rem;
+  padding: 2.5rem 1.25rem;
+}
+
+.hosted-band .eyebrow {
+  color: var(--gold);
+}
+
+.hosted-band .image-placeholder {
+  background: var(--navy-deep);
+  color: #c9d4e4;
+  margin: 1.25rem 0;
+}
+
+.hosted-facts {
+  font-size: 1.12rem;
+  color: #e7ddc9;
+  max-width: 44rem;
+}
+
+/* ---------- the Talk-to-It Planner ---------- */
+
+.talk-planner {
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: #fffdf8;
+  padding: 1.3rem 1.4rem;
+  max-width: 46rem;
+}
+
+.planner-transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  margin-bottom: 1.2rem;
+}
+
+.planner-msg {
+  margin: 0;
+  background: var(--sand);
+  border-radius: var(--radius);
+  padding: 0.85rem 1.05rem;
+  max-width: 92%;
+}
+
+.visitor-msg {
+  margin: 0;
+  align-self: flex-end;
+  background: var(--navy);
+  color: var(--ivory);
+  border-radius: var(--radius);
+  padding: 0.85rem 1.05rem;
+  max-width: 92%;
+}
+
+.planner-options {
+  display: grid;
+  gap: 1rem;
+}
+
+.planner-option {
+  border: 2px solid var(--teal);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  background: var(--ivory);
+}
+
+.planner-option h4 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  margin: 0 0 0.3rem;
+}
+
+.planner-option p {
+  margin: 0 0 0.55rem;
+  font-size: 1rem;
+}
+
+.planner-option-meta {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.planner-option .option-confirm {
+  font-weight: 700;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+  margin-bottom: 0;
+}
+
+.planner-input {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: end;
+}
+
+.planner-input-label {
+  flex: 1 1 14rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.planner-input input,
+.planner-contact input,
+.planner-contact select {
+  font: inherit;
+  font-size: 1.05rem;
+  color: var(--navy);
+  background: #fff;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+  min-height: 48px;
+  width: 100%;
+}
+
+.planner-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.2rem;
+}
+
+.planner-contact label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+/* ---------- form fallback / guide close ---------- */
+
+.form-fallback {
+  margin-top: 2.25rem;
+  border-top: 1px solid var(--line);
+  padding-top: 1.5rem;
+  max-width: 46rem;
+}
+
+.guide-close {
+  margin-top: 3rem;
+  border-top: 3px solid var(--gold);
+  padding-top: 1.5rem;
 }

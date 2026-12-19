@@ -1,160 +1,240 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { CURATED_SAILINGS, FLAGSHIP_SAILING } from "../data/sailings";
-import { AGENCY, TESTIMONIALS, publicBookedCount } from "../data/site";
+import {
+  CRUISE_LINES,
+  DESTINATIONS,
+  EXPERIENCES,
+  type CruiseLineGuide,
+  type DestinationGuide,
+  type ExperienceGuide,
+} from "../data/guides";
+import { FLAGSHIP_SAILING } from "../data/sailings";
+import {
+  AGENCY,
+  HOST_AGENCY,
+  SMECRUISE_URL,
+  TESTIMONIALS,
+  WHY_BOOK_WITH_SAM,
+  publicBookedCount,
+} from "../data/site";
 import { formatLongDate } from "../lib/countdown";
-import { CabinCards } from "../components/CabinCards";
-import { DealCard } from "../components/DealCard";
+import { ConversationForm } from "../components/ConversationForm";
 import { Faq } from "../components/Faq";
-import { MessageForm, type IntakeValues } from "../components/MessageForm";
 import { PlaceholderImage } from "../components/PlaceholderImage";
-import { ReservationCard } from "../components/ReservationCard";
-import { SearchBar } from "../components/SearchBar";
-import { SplitCostBox } from "../components/SplitCostBox";
+import { TalkPlanner } from "../components/TalkPlanner";
 import { TrustRow } from "../components/TrustRow";
 
 /**
- * Homepage in the merged design direction's order (DESIGN-DIRECTION.md):
- * flagship hero with Claude's reservation card → 3-point trust strip →
- * flagship module (quick facts + split-cost transparency box) → cabin
- * choice cards → how booking works → Meet Sam → curated sailings shelf →
- * FAQ → message form. No fake search bar, no countdown, no invented
- * scarcity. The honest browse filter for the curated list lives in the
- * shelf section, where what it searches is visible on the page.
+ * Homepage in the CORRECTED direction's order
+ * (DESIGN-DIRECTION-CORRECTED-2026-12-19.md): split hero (cruise
+ * photography leads, Sam's portrait + advisor intro inside the hero) →
+ * trust strip → Talk-to-It Planner (the primary Plan My Cruise
+ * experience) with the conversation form as its quiet fallback →
+ * browse by cruise line → browse by destination → browse by
+ * experience → why book with Sam → how it works (3 steps) → Meet Sam →
+ * ONE featured hosted sailing band → FAQ → closing CTA. The 2027
+ * Houston Party Cruise is a featured band, never the centerpiece.
+ * No fake search, no fares, no countdowns, no invented proof.
  */
 
-const SAILING_CATEGORIES = [
+const HOW_IT_WORKS = [
   {
-    name: "Galveston Weekend Getaways",
-    description:
-      "Short sailings out of Galveston — the easy first cruise, or a quick weekend at sea with your favorite people.",
+    title: "Tell Sam what you're dreaming of",
+    body: "Talk to the planner, send the form, call, or message — where you want to go, when, and who's coming. Two minutes, nothing charged.",
   },
   {
-    name: "Adults-Focused Caribbean",
-    description:
-      "Western and Eastern Caribbean sailings picked for grown folks: good food, good music, and time to actually relax.",
+    title: "Sam shapes your options",
+    body: "Sam checks the real sailings across the lines and confirms your pricing in writing — the all-in total, itemized, before you pay a dollar.",
   },
   {
-    name: "Couples & Milestone Cruises",
-    description:
-      "Anniversaries, birthdays, and honeymoons at sea — tell us the occasion and we will build the trip around it.",
-  },
-  {
-    name: "Group & Family Reunions",
-    description:
-      "Reunions, church groups, and celebrations with cabins together and one agent keeping the whole group straight.",
-  },
-] as const;
-
-const BOOKING_STEPS = [
-  {
-    title: "Start your reservation",
-    body: "Pick your sailing and travelers and send the message form. It takes a minute, and nothing is charged.",
-  },
-  {
-    title: "Get your total in writing",
-    body: "Sam confirms your fare with the cruise line and sends your itemized total — fare, taxes & port fees, and any fee — before you pay anything.",
-  },
-  {
-    title: "Reserve with a deposit",
-    body: "You pay the deposit through the cruise line's process, with your final-payment date stated up front. The balance comes later, on the date you already know.",
-  },
-  {
-    title: "Sam finishes your booking",
-    body: "Your named agent completes the reservation personally, and the cruise line's official confirmation follows. Questions later? Same person.",
+    title: "You book — and Sam stays with you",
+    body: "Your deposit is processed directly with the cruise line. Sam finishes the booking, watches the details, and stays with you until you're home.",
   },
 ] as const;
 
 export function HomePage() {
   const s = FLAGSHIP_SAILING;
-  const [intake, setIntake] = useState<IntakeValues>({
-    sailingId: s.id,
-    travelers: 2,
-    cabin: "",
-  });
-  const [intakeKey, setIntakeKey] = useState(0);
+  const [topic, setTopic] = useState("");
+  const [formKey, setFormKey] = useState(0);
 
-  const prefillAndScroll = (next: Partial<IntakeValues>) => {
-    setIntake((current) => ({ ...current, ...next }));
-    setIntakeKey((k) => k + 1);
+  const prefillAndScroll = (nextTopic: string) => {
+    setTopic(nextTopic);
+    setFormKey((k) => k + 1);
     try {
-      document.getElementById("message")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.getElementById("plan")?.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch {
-      /* scrolling is an enhancement; the form is one section away */
+      /* scrolling is an enhancement; the planner is one section away */
     }
   };
 
+  const lineCard = (line: CruiseLineGuide) => (
+    <article key={line.slug} className="browse-card">
+      <span className="best-for">{line.bestFor}</span>
+      <h3>{line.name}</h3>
+      <p>{line.cardLine}</p>
+      <div className="browse-card-actions">
+        <button type="button" className="btn" onClick={() => prefillAndScroll(line.topic)}>
+          Request {line.shortName} pricing
+        </button>
+        <Link className="browse-guide-link" to={`/cruise-lines/${line.slug}`}>
+          Explore {line.shortName}
+        </Link>
+      </div>
+    </article>
+  );
+
+  const destinationCard = (d: DestinationGuide) => (
+    <article key={d.slug} className="browse-card">
+      <h3>{d.name}</h3>
+      <p>{d.cardLine}</p>
+      <dl className="cue-list">
+        <div>
+          <dt>Best months</dt>
+          <dd>{d.bestMonths}</dd>
+        </div>
+        <div>
+          <dt>Typical trips</dt>
+          <dd>{d.typicalTrips}</dd>
+        </div>
+        <div>
+          <dt>Sails from</dt>
+          <dd>{d.sailsFrom}</dd>
+        </div>
+      </dl>
+      <div className="browse-card-actions">
+        <button type="button" className="btn" onClick={() => prefillAndScroll(d.topic)}>
+          Plan a {d.name} cruise
+        </button>
+        <Link className="browse-guide-link" to={`/destinations/${d.slug}`}>
+          Explore {d.name}
+        </Link>
+      </div>
+    </article>
+  );
+
+  const experienceCard = (e: ExperienceGuide) => (
+    <article key={e.slug} className="browse-card">
+      <span className="best-for">{e.bestFor}</span>
+      <h3>{e.name}</h3>
+      <p>{e.cardLine}</p>
+      <div className="browse-card-actions">
+        <button type="button" className="btn" onClick={() => prefillAndScroll(e.topic)}>
+          Plan it with Sam
+        </button>
+        <Link className="browse-guide-link" to={`/experiences/${e.slug}`}>
+          Explore {e.name}
+        </Link>
+      </div>
+    </article>
+  );
+
   return (
     <>
-      <section className="hero">
-        <PlaceholderImage label="Carnival Horizon at sea at golden hour" />
-        <div className="hero-body">
-          <p className="eyebrow">
-            {AGENCY.homeBase} · Hosted group sailing · {AGENCY.eventsBrand}
-          </p>
-          <h1>{s.title}</h1>
-          <p className="hero-facts">
-            {s.ship} · {formatLongDate(s.departDate)} – {formatLongDate(s.returnDate)} ·{" "}
-            {s.nights} nights · {s.departurePort} to {s.portsOfCall.join(", ")} — private parties
-            and events all weekend, for our group only.
-          </p>
-          <ReservationCard
-            onStart={(sailingId, travelers) => prefillAndScroll({ sailingId, travelers })}
-          />
-          <p className="booked-count">{publicBookedCount()} people are already booked.</p>
+      <section className="hero hero-split">
+        <div className="hero-grid">
+          <div className="hero-copy">
+            <p className="eyebrow">Full-service cruise agency · {AGENCY.homeBase}</p>
+            <h1>Any Cruise. Any Destination. One Trusted Advisor.</h1>
+            <p className="hero-facts">
+              Carnival, Royal Caribbean, Norwegian, Celebrity, Princess, MSC, Disney, Virgin
+              Voyages and more — every fare, cabin and perk confirmed in writing by Sam Mac.
+            </p>
+            <div className="hero-actions">
+              <Link className="btn btn-primary" to="/reserve">
+                Plan My Cruise
+              </Link>
+              <a className="btn btn-outline-light" href={AGENCY.phoneHref}>
+                Call {AGENCY.phoneDisplay}
+              </a>
+            </div>
+            <div className="advisor-intro">
+              <PlaceholderImage label="Sam Mac Ford — your advisor" aspect="1 / 1" />
+              <p>
+                <strong>Your advisor: Sam Mac Ford.</strong> One named agent shops every line for
+                your trip — and confirms the all-in price in writing before you pay.
+              </p>
+            </div>
+          </div>
+          <div className="hero-photo">
+            <PlaceholderImage
+              label="A cruise ship sailing turquoise water at golden hour"
+              aspect="4 / 3"
+            />
+          </div>
         </div>
       </section>
 
       <TrustRow />
 
-      <section className="flagship-module" aria-label="The flagship sailing">
-        <p className="eyebrow">Our flagship sailing</p>
-        <h2>The {s.title}</h2>
+      <section className="plan" id="plan" aria-label="Plan my cruise">
+        <p className="eyebrow">Start here</p>
+        <h2>Tell me where you want to go</h2>
         <p className="lede">
-          This is the sailing {AGENCY.name} was built around: Sam Mac Entertainment&rsquo;s own
-          hosted party cruise, booked personally by the man hosting it.
+          Talk to Sam&rsquo;s cruise planner — say where you want to go, when, who&rsquo;s
+          traveling, and what you want to spend, and it will show you real options from the
+          sailings Sam has verified. Nothing here invents a price: Sam confirms the exact all-in
+          total in writing before you pay.
         </p>
-        <dl className="facts-grid">
-          <div className="fact">
-            <dt>Dates</dt>
-            <dd>Sep 16–20, 2027</dd>
-          </div>
-          <div className="fact">
-            <dt>Ship</dt>
-            <dd>{s.ship}</dd>
-          </div>
-          <div className="fact">
-            <dt>Route</dt>
-            <dd>Galveston → Cozumel</dd>
-          </div>
-          <div className="fact">
-            <dt>Host</dt>
-            <dd>{AGENCY.eventsBrand}</dd>
-          </div>
-        </dl>
-        <SplitCostBox />
-        <p>
-          <Link className="btn" to="/houston-party-cruise-2027">
-            See the full flagship page
-          </Link>
-        </p>
+        <TalkPlanner />
+        <div className="form-fallback">
+          <h3>Prefer a form?</h3>
+          <ConversationForm key={formKey} topic={topic} />
+        </div>
       </section>
 
-      <section className="cabins" aria-label="Choose your cabin">
-        <p className="eyebrow">Cabins</p>
-        <h2>Choose your cabin</h2>
+      <section className="browse" aria-label="Browse by cruise line">
+        <p className="eyebrow">Browse</p>
+        <h2>Browse by Cruise Line</h2>
         <p className="lede">
-          Four ways to sail, one honest rule: the price on your cabin is confirmed by your agent
-          and itemized in writing before you pay.
+          Every major line, one advisor. Pick a line to read its guide, or ask for its pricing —
+          the request form by the planner is filled in for you.
         </p>
-        <CabinCards onChoose={(cabin) => prefillAndScroll({ cabin })} />
+        <div className="browse-grid">{CRUISE_LINES.map(lineCard)}</div>
       </section>
 
-      <section className="how-it-works" aria-label="How booking works">
-        <p className="eyebrow">How booking works</p>
-        <h2>Four steps, no surprises</h2>
-        <ol className="steps-list">
-          {BOOKING_STEPS.map((step) => (
+      <section className="browse" aria-label="Browse by destination">
+        <p className="eyebrow">Browse</p>
+        <h2>Browse by Destination</h2>
+        <p className="lede">
+          Start from the place. Honest planning cues on every card — best months, typical trip
+          lengths, where sailings leave from — and never a teaser price.
+        </p>
+        <div className="browse-grid">{DESTINATIONS.map(destinationCard)}</div>
+      </section>
+
+      <section className="browse" aria-label="Browse by experience">
+        <p className="eyebrow">Browse</p>
+        <h2>Browse by Experience</h2>
+        <p className="lede">
+          Start from the trip you want to feel — family chaos, grown-folks quiet, or the top deck
+          of cruising.
+        </p>
+        <div className="browse-grid">{EXPERIENCES.map(experienceCard)}</div>
+      </section>
+
+      <section className="why-book" aria-label="Why book with Sam">
+        <p className="eyebrow">The difference</p>
+        <h2>Why book with Sam</h2>
+        <p className="lede">
+          Book direct and you get one cruise line&rsquo;s website. Book with a big warehouse and
+          you get a call center. Book here and you get every line shopped by one person who knows
+          your name.
+        </p>
+        <div className="why-grid">
+          {WHY_BOOK_WITH_SAM.map((point) => (
+            <article key={point.title} className="why-point">
+              <h3>{point.title}</h3>
+              <p>{point.body}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="how-it-works" aria-label="How it works">
+        <p className="eyebrow">How it works</p>
+        <h2>Three steps, no surprises</h2>
+        <ol className="steps-list steps-three">
+          {HOW_IT_WORKS.map((step) => (
             <li key={step.title}>
               <strong>{step.title}</strong>
               <p>{step.body}</p>
@@ -167,8 +247,8 @@ export function HomePage() {
         <div className="meet-sam-inner">
           <PlaceholderImage label="Sam Mac Ford — a natural-light portrait" aspect="4 / 5" />
           <div>
-            <p className="eyebrow">Meet your agent</p>
-            <h2>Plan your cruise with Sam Mac.</h2>
+            <p className="eyebrow">Meet Sam</p>
+            <h2>The advisor behind the agency</h2>
             <p>
               I&rsquo;m Sam Mac Ford. I run {AGENCY.eventsBrand} here in Houston, and my talent —
               I&rsquo;ve always said it plain — is bringing people together. For years I&rsquo;ve
@@ -176,49 +256,36 @@ export function HomePage() {
               Party Cruise.
             </p>
             <p>
-              {AGENCY.name} is that same work, grown into an agency. When you book here, you book
-              with me: I confirm your price myself, I finish your reservation myself, and the
-              person you message later is the same person who booked you.
+              {AGENCY.name} is that same work, grown into a full-service agency. When you book
+              here, you book with me: I shop every major line for your trip, I confirm your price
+              myself, and the person you message later is the same person who booked you.
             </p>
-            <div className="honest-box">
-              <h3>Straight talk, before you book</h3>
-              <p>
-                {AGENCY.name} is a new agency, and we don&rsquo;t hold industry accreditations
-                yet. You won&rsquo;t see badges on this site that we haven&rsquo;t earned — when
-                we hold them, they&rsquo;ll be here, and only then.
-              </p>
-              <p>
-                Your cruise fare and deposit are paid through the cruise line&rsquo;s own process
-                — the cruise line holds your booking. The only money {AGENCY.name} itself is
-                responsible for is the $88 Entertainment &amp; Event Fee on hosted sailings.
-              </p>
+            <div className="credentials-box">
+              <h3>How this agency is credentialed</h3>
+              <p>{HOST_AGENCY.membershipLine}</p>
+              <p>{HOST_AGENCY.depositLine}</p>
+              <p>{HOST_AGENCY.writtenConfirmationLine}</p>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="shelf" aria-label="Curated sailings">
-        <p className="eyebrow">Curated sailings</p>
-        <h2>More ways to sail</h2>
-        <p className="lede">
-          A short list, kept on purpose. Every sailing here is verified by hand; every category
-          below is priced by hand on request. Nothing on this page is a made-up fare.
+      <section className="hosted-band" aria-label="Featured hosted sailing">
+        <p className="eyebrow">Hosted by Sam Mac</p>
+        <h2>Featured hosted sailing: the {s.title}</h2>
+        <p className="hosted-facts">
+          {formatLongDate(s.departDate)} – {formatLongDate(s.returnDate)} · {s.ship} ·{" "}
+          {s.departurePort} to {s.portsOfCall.join(", ")} — Sam&rsquo;s own group sailing, with
+          private parties and events all weekend for the group.
         </p>
-        <SearchBar />
-        <div className="deal-grid">
-          {CURATED_SAILINGS.map((sailing) => (
-            <DealCard key={sailing.id} sailing={sailing} />
-          ))}
-          {SAILING_CATEGORIES.map((category) => (
-            <article key={category.name} className="category-card">
-              <span className="deal-card-rate">Agent-Confirmed Rate</span>
-              <h3>{category.name}</h3>
-              <p>{category.description}</p>
-              <Link className="btn" to={`/contact?sailing=${s.id}`}>
-                Ask about this sailing
-              </Link>
-            </article>
-          ))}
+        <p className="booked-count">{publicBookedCount()} people are already booked.</p>
+        <div className="hero-actions">
+          <a className="btn btn-primary" href={SMECRUISE_URL}>
+            Details &amp; booking at SMECruise.com
+          </a>
+          <Link className="btn btn-outline-light" to="/group-cruises">
+            About group cruises
+          </Link>
         </div>
       </section>
 
@@ -242,14 +309,14 @@ export function HomePage() {
         <Faq />
       </section>
 
-      <section className="message" id="message" aria-label="Send a message">
-        <p className="eyebrow">Message us</p>
-        <h2>Tell Sam where you want to go</h2>
+      <section className="closing-cta" aria-label="Plan my cruise">
+        <p className="eyebrow">Ready when you are</p>
+        <h2>Tell me where you want to go</h2>
         <p className="lede">
-          Every message gets a reply within one business day — from the person who will book your
+          Every request gets a reply within one business day — from the person who will book your
           cruise.
         </p>
-        <MessageForm key={intakeKey} initialValues={intake} />
+        <ConversationForm key={`closing-${formKey}`} topic={topic} />
       </section>
     </>
   );

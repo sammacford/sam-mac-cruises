@@ -2,9 +2,8 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { Layout } from "../components/Layout";
-import { AGENCY } from "../data/site";
+import { AGENCY, HOST_AGENCY } from "../data/site";
 import { HomePage } from "./Home";
-import { SearchResultsPage } from "./SearchResults";
 
 describe("Layout", () => {
   it("carries the business number — and only that number (Sam's Dec 19, 2026 order)", () => {
@@ -26,27 +25,30 @@ describe("Layout", () => {
     expect(text).not.toMatch(/713-201-4040|7132014040|\+1\s?713/);
   });
 
-  it("shows no accreditation marks while the agency holds none", () => {
+  it("carries the host-agency disclosure — membership claimed, no personal credential claims", () => {
     render(
       <MemoryRouter>
         <Layout />
       </MemoryRouter>,
     );
     const text = document.body.textContent ?? "";
-    expect(text).not.toMatch(/CLIA|IATAN|BBB/);
+    expect(text).toContain(HOST_AGENCY.membershipLine);
+    expect(text).not.toMatch(/CLIA|IATAN/);
+    expect(text).not.toMatch(/accredit/i);
   });
 });
 
 describe("HomePage", () => {
-  it("leads with the search bar and features the flagship sailing", () => {
+  it("leads with the agency headline and the talking planner", () => {
     render(
       <MemoryRouter>
         <HomePage />
       </MemoryRouter>,
     );
-    expect(screen.getByRole("button", { name: /search cruises/i })).toBeTruthy();
-    expect(screen.getAllByText(/2027 Houston Party Cruise/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(/Carnival Horizon/).length).toBeGreaterThan(0);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Any Cruise. Any Destination. One Trusted Advisor.",
+    );
+    expect(screen.getAllByText(/Tell me where you want to go/).length).toBeGreaterThan(0);
   });
 
   it("uses plainly-marked photo placeholders, never stock filler", () => {
@@ -56,24 +58,5 @@ describe("HomePage", () => {
       </MemoryRouter>,
     );
     expect(screen.getAllByText(/Photo placeholder/).length).toBeGreaterThan(0);
-  });
-});
-
-describe("SearchResultsPage", () => {
-  it("shows the flagship for a Galveston search and an honest empty state for Alaska", () => {
-    const { unmount } = render(
-      <MemoryRouter initialEntries={["/search?port=Galveston"]}>
-        <SearchResultsPage />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText(/1 curated sailing/)).toBeTruthy();
-    unmount();
-
-    render(
-      <MemoryRouter initialEntries={["/search?destination=Alaska"]}>
-        <SearchResultsPage />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText(/No curated sailing matches/)).toBeTruthy();
   });
 });

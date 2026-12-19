@@ -1,51 +1,62 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { Layout } from "../components/Layout";
-import { DealCard } from "../components/DealCard";
 import { FLAGSHIP_SAILING } from "../data/sailings";
 import {
   AGENCY,
   ENTERTAINMENT_FEE,
-  HELD_ACCREDITATIONS,
+  HOST_AGENCY,
+  SMECRUISE_URL,
   TESTIMONIALS,
   publicBookedCount,
 } from "../data/site";
 import { HomePage } from "./Home";
-import { SearchResultsPage } from "./SearchResults";
-import { SailingDetailPage } from "./SailingDetail";
+import {
+  CruiseLinesIndexPage,
+  DestinationGuidePage,
+  DestinationsIndexPage,
+  ExperienceGuidePage,
+  ExperiencesIndexPage,
+  LineGuidePage,
+} from "./Guides";
+import { GroupCruisesPage } from "./GroupCruises";
 import { ReservePage } from "./Reserve";
-import { FlagshipPage } from "./Flagship";
 import { AboutPage } from "./About";
 import { ContactPage } from "./Contact";
 import { FeeDisclosuresPage, PrivacyPage, TermsPage } from "./Legal";
 
 /**
- * Site-wide guard pins for Sam's standing copy rules.
+ * Site-wide guard pins for Sam's standing copy rules, re-pinned to the
+ * CORRECTED direction (DESIGN-DIRECTION-CORRECTED-2026-12-19.md).
  *
- * The flagship and reserve tests pin these rules on those two pages; this
- * suite pins them on EVERY route, so a regression on any other surface —
- * Home, About, the legal pages, a deal card — fails the build instead of
- * shipping quietly. Rules pinned (WORK-LIST business facts):
- *  - the fee's non-refundable term, BOTH halves (Sam's rule + his Dec 17,
- *    2026 clarification): it never leads the selling — ABSENT from every
- *    sales/pitch surface — and it is disclosed BEFORE payment — PRESENT,
- *    verbatim, on every pre-payment disclosure surface (Fee Disclosures,
- *    Terms, and the Reserve flow's pre-payment step)
+ * Rules pinned:
+ *  - the fee's non-refundable term, BOTH halves (Sam's rule + his
+ *    Dec 17, 2026 clarification): ABSENT from every sales/pitch
+ *    surface, and PRESENT verbatim on every pre-payment disclosure
+ *    surface (Fee Disclosures, Terms, and the hosted sailing's Reserve
+ *    step)
  *  - the fee is never described as holding a cabin, anywhere
- *  - no accreditation marks while the agency holds none (Phase 0 item 2)
+ *  - the $88 fee machinery (its description, its deposit step) appears
+ *    ONLY where that product is described — the Group Cruises page,
+ *    its Reserve step, and the Fee Disclosures
+ *  - CREDENTIALS, RE-PINNED (Dec 19, 2026): the old pin asserted the
+ *    agency held nothing and banned credential words outright. The
+ *    agency now holds a real credential — membership in Outside
+ *    Agents (enrolled Dec 19, 2026) — so the pin now asserts the
+ *    corrected discipline instead: the membership claim IS present,
+ *    worded exactly as decided, on every route (the footer carries
+ *    it); and NO personal credential claim is made anywhere — the
+ *    words CLIA/IATAN never appear (Sam holds no card of his own; the
+ *    claim is membership + host standing), no "accredited" claims, no
+ *    borrowed badges, and the retired "we don't hold accreditations
+ *    yet" copy is gone
  *  - no invented ratings or review language, anywhere
  *  - the public booked count (true + 55) is the same on every surface
- *  - the approved $88 fee sentence appears verbatim wherever the fee is
- *    explained
- *  - the phone rules (Sam's order, Dec 19, 2026 — "Give sam mac cruises
- *    a number right now"): the agency's business line (346) 291-1919 IS
- *    present on Home, Flagship, and Contact; NO OTHER phone-shaped
- *    number appears anywhere (the sweep whitelists exactly this one
- *    number, in its display form in text and its tel: form in links);
- *    and Sam's personal number appears nowhere on any page — his
- *    Dec 18, 2026 rule stands untouched for the personal number
- *  - deal cards never show an invented fare
+ *    that shows the hosted product's count
+ *  - the phone rules (Sam's order, Dec 19, 2026): the business line
+ *    (346) 291-1919 IS present; NO OTHER phone-shaped number appears
+ *    anywhere; Sam's personal number appears nowhere
  */
 
 /** Any phone-shaped run of digits: (xxx) xxx-xxxx and its separator kin. */
@@ -56,21 +67,34 @@ type RouteDef = { path: string; routePath: string; element: React.ReactNode };
 /** Sales/pitch surfaces — the non-refundable term never appears here. */
 const SALES_ROUTES: RouteDef[] = [
   { path: "/", routePath: "/", element: <HomePage /> },
-  { path: "/search", routePath: "/search", element: <SearchResultsPage /> },
+  { path: "/cruise-lines", routePath: "/cruise-lines", element: <CruiseLinesIndexPage /> },
   {
-    path: `/sailing/${FLAGSHIP_SAILING.id}`,
-    routePath: "/sailing/:id",
-    element: <SailingDetailPage />,
+    path: "/cruise-lines/carnival",
+    routePath: "/cruise-lines/:slug",
+    element: <LineGuidePage />,
   },
-  { path: "/flagship", routePath: "/flagship", element: <FlagshipPage /> },
+  { path: "/destinations", routePath: "/destinations", element: <DestinationsIndexPage /> },
+  {
+    path: "/destinations/alaska",
+    routePath: "/destinations/:slug",
+    element: <DestinationGuidePage />,
+  },
+  { path: "/experiences", routePath: "/experiences", element: <ExperiencesIndexPage /> },
+  {
+    path: "/experiences/family",
+    routePath: "/experiences/:slug",
+    element: <ExperienceGuidePage />,
+  },
+  { path: "/group-cruises", routePath: "/group-cruises", element: <GroupCruisesPage /> },
+  { path: "/reserve", routePath: "/reserve", element: <ReservePage /> },
   { path: "/about", routePath: "/about", element: <AboutPage /> },
   { path: "/contact", routePath: "/contact", element: <ContactPage /> },
   { path: "/privacy", routePath: "/privacy", element: <PrivacyPage /> },
 ];
 
 /**
- * Pre-payment disclosure surfaces — the non-refundable term MUST be stated
- * here, plainly, before a person pays the $88.
+ * Pre-payment disclosure surfaces — the non-refundable term MUST be
+ * stated here, plainly, before a person pays the $88.
  */
 const DISCLOSURE_ROUTES: RouteDef[] = [
   {
@@ -137,12 +161,9 @@ describe("every route — standing copy rules", () => {
 
     it(`${path}: no phone-shaped number other than the business line`, () => {
       const { unmount } = renderRoute(path, routePath, element);
-      // Every phone-shaped match in the page text must be the business
-      // number itself, in its one display form.
       const matches = pageText().match(PHONE_SHAPED) ?? [];
       expect(matches.length).toBeGreaterThan(0);
       for (const match of matches) expect(match).toBe(AGENCY.phoneDisplay);
-      // And every tel: link must dial exactly that line.
       const telHrefs = Array.from(document.querySelectorAll('a[href^="tel:"]')).map((a) =>
         a.getAttribute("href"),
       );
@@ -151,14 +172,20 @@ describe("every route — standing copy rules", () => {
       unmount();
     });
 
-    it(`${path}: shows no accreditation marks and no invented ratings`, () => {
-      // Pin holds while the agency holds no credentials (Phase 0 item 2).
-      // When credentials land in HELD_ACCREDITATIONS, this pin must be
-      // revisited: the held marks SHOULD then render, and only those.
-      expect(HELD_ACCREDITATIONS).toHaveLength(0);
+    it(`${path}: credentials discipline — membership claimed exactly, no personal credential claims`, () => {
       const { unmount } = renderRoute(path, routePath, element);
       const text = pageText();
-      expect(text).not.toMatch(/CLIA|IATAN|BBB/);
+      // The membership claim IS present, worded exactly as decided —
+      // the footer carries it on every route.
+      expect(text).toContain(HOST_AGENCY.membershipLine);
+      // No personal credential claims: Sam holds no CLIA card or IATAN
+      // accreditation of his own, so those words never appear at all.
+      expect(text).not.toMatch(/CLIA|IATAN/);
+      expect(text).not.toMatch(/accredit/i);
+      expect(text).not.toMatch(/BBB/);
+      // The retired honest-box copy is gone.
+      expect(text).not.toContain("don’t hold industry accreditations yet");
+      // No invented ratings.
       expect(text).not.toMatch(/★/);
       expect(text).not.toMatch(/\b\d(\.\d)?\s*(out of 5|stars?)\b/i);
       unmount();
@@ -167,8 +194,10 @@ describe("every route — standing copy rules", () => {
 });
 
 describe("the business number is present where Sam ordered it (Dec 19, 2026)", () => {
-  it("appears on Home, Flagship, and Contact", () => {
-    const phoneRoutes = ROUTES.filter((r) => ["/", "/flagship", "/contact"].includes(r.path));
+  it("appears on Home, Group Cruises, and Contact", () => {
+    const phoneRoutes = ROUTES.filter((r) =>
+      ["/", "/group-cruises", "/contact"].includes(r.path),
+    );
     expect(phoneRoutes).toHaveLength(3);
     for (const { path, routePath, element } of phoneRoutes) {
       const { unmount } = renderRoute(path, routePath, element);
@@ -178,36 +207,49 @@ describe("the business number is present where Sam ordered it (Dec 19, 2026)", (
   });
 });
 
-describe("the public booked count is the same everywhere", () => {
-  it("Home and Flagship both show true + 55, computed from the data of record", () => {
+describe("the public booked count is the same wherever the product's count is shown", () => {
+  it("Home's hosted band and Group Cruises both show true + 55", () => {
     const expected = `${publicBookedCount()} people are already booked`;
     const home = renderRoute("/", "/", <HomePage />);
     expect(pageText()).toContain(expected);
     home.unmount();
-    const flagship = renderRoute("/flagship", "/flagship", <FlagshipPage />);
+    const group = renderRoute("/group-cruises", "/group-cruises", <GroupCruisesPage />);
     expect(pageText()).toContain(expected);
-    flagship.unmount();
+    group.unmount();
   });
 });
 
-describe("the approved $88 fee sentence, verbatim, wherever the fee is explained", () => {
-  it("appears on Home's flagship feature, the flagship sailing detail, and Fee Disclosures", () => {
-    const home = renderRoute("/", "/", <HomePage />);
+describe("the approved $88 fee sentence, verbatim, only where the product is described", () => {
+  it("appears on Group Cruises, the sailing's Reserve step, and Fee Disclosures", () => {
+    const group = renderRoute("/group-cruises", "/group-cruises", <GroupCruisesPage />);
     expect(pageText()).toContain(ENTERTAINMENT_FEE.coversLine);
-    home.unmount();
+    expect(pageText()).toContain("responsible only for that fee");
+    group.unmount();
 
-    const detail = renderRoute(
-      `/sailing/${FLAGSHIP_SAILING.id}`,
-      "/sailing/:id",
-      <SailingDetailPage />,
+    const reserve = renderRoute(
+      `/reserve/${FLAGSHIP_SAILING.id}`,
+      "/reserve/:id",
+      <ReservePage />,
     );
     expect(pageText()).toContain(ENTERTAINMENT_FEE.coversLine);
-    detail.unmount();
+    reserve.unmount();
 
     const fees = renderRoute("/fees", "/fees", <FeeDisclosuresPage />);
     expect(pageText()).toContain(ENTERTAINMENT_FEE.coversLine);
     expect(pageText()).toContain("responsible only for that fee");
     fees.unmount();
+  });
+
+  it("the agency-wide surfaces never explain the fee — it is not an agency fee", () => {
+    for (const { path, routePath, element } of SALES_ROUTES.filter((r) =>
+      ["/", "/about", "/contact", "/cruise-lines/carnival", "/destinations/alaska"].includes(
+        r.path,
+      ),
+    )) {
+      const { unmount } = renderRoute(path, routePath, element);
+      expect(pageText()).not.toContain(ENTERTAINMENT_FEE.coversLine);
+      unmount();
+    }
   });
 
   it("Home renders no testimonials section while there are no real testimonials", () => {
@@ -218,34 +260,16 @@ describe("the approved $88 fee sentence, verbatim, wherever the fee is explained
   });
 });
 
-describe("DealCard — no invented fares, honest basis, working save toggle", () => {
-  it("states agent-confirmed pricing and the per-person basis, and shows no dollar figure", () => {
-    render(
-      <MemoryRouter>
-        <DealCard sailing={FLAGSHIP_SAILING} />
-      </MemoryRouter>,
+describe("Home's hosted band — one band, one button out", () => {
+  it("links to SMECruise.com exactly once, and the band is never the hero", () => {
+    const home = renderRoute("/", "/", <HomePage />);
+    const smeLinks = Array.from(document.querySelectorAll("a")).filter(
+      (a) => a.getAttribute("href") === SMECRUISE_URL,
     );
-    const text = pageText();
-    expect(text).toContain("Pricing confirmed by your agent");
-    expect(text).toContain("per person, double occupancy");
-    expect(text).not.toMatch(/\$\d/);
-  });
-
-  it("the save toggle flips state and persists to device storage", () => {
-    window.localStorage.clear();
-    render(
-      <MemoryRouter>
-        <DealCard sailing={FLAGSHIP_SAILING} />
-      </MemoryRouter>,
+    expect(smeLinks).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
+      "Any Cruise. Any Destination. One Trusted Advisor.",
     );
-    const button = screen.getByRole("button", { name: /save this sailing/i });
-    expect(button.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(button);
-    const savedButton = screen.getByRole("button", { name: /^saved$/i });
-    expect(savedButton.getAttribute("aria-pressed")).toBe("true");
-    expect(window.localStorage.getItem("sam-mac-cruises:favorites")).toContain(FLAGSHIP_SAILING.id);
-    fireEvent.click(savedButton);
-    expect(screen.getByRole("button", { name: /save this sailing/i })).toBeTruthy();
-    expect(window.localStorage.getItem("sam-mac-cruises:favorites")).toBe("[]");
+    home.unmount();
   });
 });

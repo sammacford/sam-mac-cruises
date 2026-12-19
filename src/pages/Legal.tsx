@@ -1,4 +1,4 @@
-import { AGENCY, ENTERTAINMENT_FEE } from "../data/site";
+import { AGENCY, ENTERTAINMENT_FEE, HOST_AGENCY } from "../data/site";
 
 /**
  * Legal pages (WORK-LIST item 13) — STRUCTURE ONLY.
@@ -63,10 +63,7 @@ export function FeeDisclosuresPage() {
           If any agency service fee ever applies to a booking, it is named and itemized in writing
           before any payment is taken. There are no hidden fees on this site.
         </p>
-        <p>
-          [Seller-of-travel and agency disclosure lines are added here — and in the footer — once
-          the agency's credentials are held.]
-        </p>
+        <p>{HOST_AGENCY.membershipLine}</p>
       </section>
     </>
   );

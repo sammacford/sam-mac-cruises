@@ -1,24 +1,29 @@
-import { HELD_ACCREDITATIONS } from "../data/site";
+import { AGENCY, HOST_AGENCY } from "../data/site";
 
 /**
- * The 3-point trust strip (DESIGN-DIRECTION.md, Gemini's set, adopted):
- * Named Houston Advisor · Agent-Confirmed Pricing · Deposit-First Options.
- * Only what is true today — accreditations render only once the agency
- * actually holds them (Phase 0 item 2), and no ratings or review counts
- * are ever invented.
+ * The trust strip directly under the hero
+ * (DESIGN-DIRECTION-CORRECTED-2026-12-19.md, decision 1):
+ * Outside Agents member · All major lines · Written price confirmation ·
+ * Houston, Texas. Only what is true today — membership in the host
+ * agency is real (Dec 19, 2026 enrollment); no personal credential
+ * claims, no ratings, no invented counts.
  */
 const TRUST_POINTS = [
   {
-    title: "Named Houston Advisor",
-    body: "Booked personally by Sam Mac Ford — never a call center, never a stranger.",
+    title: `${HOST_AGENCY.name} Member`,
+    body: "Booking credentials, preferred supplier access and group rates through a national host agency.",
   },
   {
-    title: "Agent-Confirmed Pricing",
-    body: "Every fare is confirmed by your agent and itemized in writing before you pay.",
+    title: "All Major Cruise Lines",
+    body: "Carnival, Royal Caribbean, Norwegian, Celebrity, Princess, MSC, Disney, Virgin Voyages and more.",
   },
   {
-    title: "Deposit-First Options",
-    body: "Reserve with a deposit and pay the balance by a date you know up front.",
+    title: "Written Price Confirmation",
+    body: "Every quote itemized in writing — fare, taxes and port fees — before you pay a dollar.",
+  },
+  {
+    title: AGENCY.homeBase,
+    body: "A named local advisor — Sam Mac Ford — from your first question to your sailaway.",
   },
 ] as const;
 
@@ -31,12 +36,6 @@ export function TrustRow() {
           <p>{point.body}</p>
         </div>
       ))}
-      {HELD_ACCREDITATIONS.length > 0 && (
-        <div className="trust-point">
-          <strong>Accreditations</strong>
-          <p>{HELD_ACCREDITATIONS.join(" · ")}</p>
-        </div>
-      )}
     </section>
   );
 }

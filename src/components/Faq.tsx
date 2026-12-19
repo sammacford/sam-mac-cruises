@@ -1,107 +1,55 @@
 import { Link } from "react-router-dom";
-import {
-  AGENCY,
-  ENTERTAINMENT_FEE,
-  FLAGSHIP_CARNIVAL_DEPOSIT_PER_PERSON,
-  FLAGSHIP_FINAL_PAYMENT_DATE,
-} from "../data/site";
-import { formatLongDate } from "../lib/countdown";
-import { formatUSD } from "../lib/pricing";
+import { AGENCY } from "../data/site";
 
 /**
- * The FAQ set (DESIGN-DIRECTION.md — ChatGPT's set, adopted, plus the
- * call-or-message entry). The last entry replaced "Why is there no phone
- * number?" on Dec 19, 2026, when Sam ordered the agency's business line
- * onto the site: it states truthfully that Samo, Sam's AI assistant,
- * answers that line — it never claims a human does. Sales-surface rules
- * apply: the fee's refund term is never used here — it lives on the
- * pre-payment disclosure surfaces (Fee Disclosures, Terms, Reserve) —
- * and the fee is never described as holding a cabin.
+ * The agency FAQ (DESIGN-DIRECTION-CORRECTED-2026-12-19.md): the four
+ * questions the agency can stand behind, plus the call-or-message entry
+ * (Sam's business line, answered by Samo — stated truthfully, never as
+ * a human). The party cruise's own questions — the $88 fee, its deposit
+ * step, its final-payment date — live on the Group Cruises page, where
+ * that product is described; they are not agency-wide copy.
  */
 const FAQ_ITEMS: { question: string; answer: React.ReactNode }[] = [
   {
-    question: "How much do I pay today?",
+    question: "Do I pay more than booking direct?",
     answer: (
       <p>
-        Nothing on this website. You start a reservation, Sam confirms your itemized total in
-        writing, and only then do you pay a deposit. For the 2027 Houston Party Cruise, the
-        Carnival deposit is {formatUSD(FLAGSHIP_CARNIVAL_DEPOSIT_PER_PERSON)} per person, handled
-        through Carnival&rsquo;s process.
+        No. The fare is the cruise line&rsquo;s fare for your sailing and cabin — Sam&rsquo;s pay
+        comes from the cruise line, not from a markup on your price. What booking here adds is the
+        advisor: every line shopped for you, and your all-in total — fare, taxes and port fees —
+        confirmed in writing before you pay a dollar.
       </p>
     ),
   },
   {
-    question: `What does the ${formatUSD(ENTERTAINMENT_FEE.amount)} Entertainment & Event Fee cover?`,
-    answer: (
-      <>
-        <p>{ENTERTAINMENT_FEE.coversLine}</p>
-        <p>
-          It is Sam Mac Entertainment&rsquo;s fee for the parties and events themselves — Carnival
-          does not charge it, and it is not part of your fare.
-        </p>
-      </>
-    ),
-  },
-  {
-    question: `Is the ${formatUSD(ENTERTAINMENT_FEE.amount)} fee part of my Carnival fare?`,
+    question: "What if I need to change something?",
     answer: (
       <p>
-        No — the two are separate charges, and we keep them separate on purpose. Your Carnival
-        fare pays for your cabin and the cruise itself. The fee pays only for the private parties
-        and events, and it is always shown as its own line before you pay anything.
+        Message or call Sam as early as you can. The cruise line&rsquo;s change and cancellation
+        terms apply to your fare, and Sam will walk you through exactly what applies to your
+        booking, in writing, before anything is changed — no surprises and no call-center runaround.
       </p>
     ),
   },
   {
-    question: "Which cabin should I choose?",
+    question: "Who do I call during my trip?",
     answer: (
       <p>
-        Interior is the best value if you plan to be out enjoying the ship. Ocean View adds a
-        window, Balcony adds your own private outdoor space, and a Suite adds the most room. Not
-        sure? Pick &ldquo;Not sure — let Sam recommend&rdquo; on the reservation form and Sam will
-        match a cabin to how you travel.
+        Sam. Call the agency line at <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a> — Samo,
+        Sam&rsquo;s AI assistant, answers and takes messages around the clock, and Sam follows up
+        personally. On board, the ship&rsquo;s guest services handle anything that can&rsquo;t
+        wait; between the two, you are never on your own.
       </p>
     ),
   },
   {
-    question: "When is the rest due?",
+    question: "How do payments work?",
     answer: (
       <p>
-        For the 2027 Houston Party Cruise, the balance is due by{" "}
-        {formatLongDate(FLAGSHIP_FINAL_PAYMENT_DATE)} — stated up front, before you pay anything.
-        Other sailings carry their own final-payment date, which Sam confirms in writing with your
-        quote.
-      </p>
-    ),
-  },
-  {
-    question: "How do I get my confirmation?",
-    answer: (
-      <p>
-        Sam completes your reservation with the cruise line, and the cruise line&rsquo;s official
-        confirmation comes to you. Your itemized total from us stays in writing alongside it, so
-        you can check every line.
-      </p>
-    ),
-  },
-  {
-    question: "Can you book other cruises besides the flagship?",
-    answer: (
-      <p>
-        Yes. The flagship is our own hosted sailing, but Sam Mac Cruises books cruises across the
-        major lines. Send a message with where you want to go and we will price it by hand and
-        confirm it in writing.
-      </p>
-    ),
-  },
-  {
-    question: "What if I need to cancel or change my trip?",
-    answer: (
-      <p>
-        Tell us as early as you can. The cruise line&rsquo;s cancellation terms apply to your fare,
-        and the fee terms for hosted sailings are spelled out in the{" "}
-        <Link to="/fees">Fee Disclosures</Link> before you pay. We will walk you through exactly
-        what applies to your booking, in writing.
+        Your deposit is processed directly with the cruise line — never held in a personal
+        account. You reserve with a deposit, and the balance is due by a final-payment date stated
+        up front, before you pay anything. Sam confirms the full itemized total in writing first;
+        then you decide.
       </p>
     ),
   },
@@ -110,10 +58,11 @@ const FAQ_ITEMS: { question: string; answer: React.ReactNode }[] = [
     answer: (
       <p>
         Yes — call <a href={AGENCY.phoneHref}>{AGENCY.phoneDisplay}</a>. That line is answered by
-        Samo, Sam&rsquo;s AI assistant: it answers questions about the cruise and takes a message
-        for Sam. If you&rsquo;d rather have everything in writing, the message form works just as
-        well — Sam replies personally, within one business day, with your quote and next steps in
-        writing, so nothing about your trip gets lost or misremembered.
+        Samo, Sam&rsquo;s AI assistant: it answers cruise questions and takes a message for Sam.
+        If you&rsquo;d rather have everything in writing, the form works just as well — Sam
+        replies personally, within one business day, with your quote and next steps in writing,
+        so nothing about your trip gets lost or misremembered. See the{" "}
+        <Link to="/fees">Fee Disclosures</Link> for how fees work on hosted sailings.
       </p>
     ),
   },

@@ -2,18 +2,19 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { describe, expect, it } from "vitest";
 import { Layout } from "../components/Layout";
-import { MessageForm } from "../components/MessageForm";
-import { ReservationCard } from "../components/ReservationCard";
-import { AGENCY, ENTERTAINMENT_FEE } from "../data/site";
+import { ConversationForm } from "../components/ConversationForm";
+import { HOST_AGENCY } from "../data/site";
 import { HomePage } from "./Home";
-import { FlagshipPage } from "./Flagship";
+import { LineGuidePage } from "./Guides";
 
 /**
- * Phase 2 design pins (DESIGN-DIRECTION.md). The site-rules suite pins
- * Sam's copy rules on every route; this suite pins the design's own
- * promises: the flagship-led hero with Claude's reservation card, the
- * split-cost transparency box, dollar-free cabin cards, the honest
- * call-or-message FAQ, the fee-understanding checkbox, and the sticky bar.
+ * Corrected-direction design pins
+ * (DESIGN-DIRECTION-CORRECTED-2026-12-19.md). The site-rules suite
+ * pins Sam's copy rules on every route; this suite pins the corrected
+ * design's own promises: the agency-wide split hero, the 4-point
+ * trust strip, the planner-first Plan My Cruise section with the form
+ * as fallback, the three browse shelves, why/how/Meet Sam, ONE hosted
+ * band, the credentials wording, the header nav, and the sticky bar.
  */
 
 function renderHome() {
@@ -24,16 +25,19 @@ function renderHome() {
   );
 }
 
-describe("Home — the design direction, in order", () => {
-  it("hero is the flagship, with the reservation card and its price-size promise", () => {
+describe("Home — the corrected direction, in order", () => {
+  it("hero is the agency, not a sailing: headline, line breadth, advisor intro", () => {
     renderHome();
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(
-      "2027 Houston Party Cruise",
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(
+      "Any Cruise. Any Destination. One Trusted Advisor.",
     );
-    expect(screen.getByRole("button", { name: /start my reservation/i })).toBeTruthy();
-    expect(screen.getByText("Your total, confirmed in writing before you pay")).toBeTruthy();
-    // The stepper's live value (the message form's select shows the same words).
-    expect(screen.getByText("2 travelers", { selector: ".stepper-value" })).toBeTruthy();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain(
+      "Carnival, Royal Caribbean, Norwegian, Celebrity, Princess, MSC, Disney, Virgin Voyages and more",
+    );
+    expect(text).toContain("confirmed in writing by Sam Mac");
+    expect(text).toContain("Your advisor: Sam Mac Ford.");
+    expect(screen.getByRole("link", { name: "Plan My Cruise" })).toBeTruthy();
   });
 
   it("runs no countdown (the direction bans countdowns outright)", () => {
@@ -42,91 +46,122 @@ describe("Home — the design direction, in order", () => {
     expect(text).not.toMatch(/days until we sail|sails in \d+ days/i);
   });
 
-  it("sections land in the direction's order", () => {
+  it("sections land in the corrected order", () => {
     renderHome();
     const text = document.body.textContent ?? "";
     const order = [
-      "Named Houston Advisor",
-      "Two separate costs",
-      "Choose your cabin",
-      "Four steps, no surprises",
-      "Plan your cruise with Sam Mac.",
-      "More ways to sail",
-      "Can I call instead of messaging?",
-      "Tell Sam where you want to go",
+      "Any Cruise. Any Destination. One Trusted Advisor.",
+      "Outside Agents Member",
+      "Tell me where you want to go",
+      "Browse by Cruise Line",
+      "Browse by Destination",
+      "Browse by Experience",
+      "Why book with Sam",
+      "Three steps, no surprises",
+      "The advisor behind the agency",
+      "Featured hosted sailing",
+      "Before you ask",
     ];
     const positions = order.map((marker) => text.indexOf(marker));
     for (const pos of positions) expect(pos).toBeGreaterThan(-1);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
-  it("the trust strip carries the three adopted points", () => {
+  it("the trust strip carries the corrected four points", () => {
     renderHome();
     for (const point of [
-      "Named Houston Advisor",
-      "Agent-Confirmed Pricing",
-      "Deposit-First Options",
+      "Outside Agents Member",
+      "All Major Cruise Lines",
+      "Written Price Confirmation",
+      "Houston, Texas",
     ]) {
       expect(screen.getAllByText(point).length).toBeGreaterThan(0);
     }
   });
 
-  it("the split-cost box keeps the fee in its own card, wording verbatim", () => {
+  it("browse shelves carry all nine line cards, six destinations, six experiences", () => {
     renderHome();
     const text = document.body.textContent ?? "";
-    expect(text).toContain("Two separate costs — nothing bundled, nothing hidden");
-    expect(text).toContain(ENTERTAINMENT_FEE.coversLine);
-    expect(text).toContain("This fee is not a cabin deposit.");
+    for (const name of [
+      "Carnival Cruise Line",
+      "Royal Caribbean",
+      "Norwegian Cruise Line",
+      "Celebrity Cruises",
+      "Princess Cruises",
+      "MSC Cruises",
+      "Disney Cruise Line",
+      "Virgin Voyages",
+      "Holland America, Cunard, Viking & River Cruises",
+    ]) {
+      expect(text).toContain(name);
+    }
+    for (const name of [
+      "Caribbean & Bahamas",
+      "Alaska",
+      "Europe & Mediterranean",
+      "Hawaii & Pacific",
+      "Mexico",
+      "Transatlantic & Panama Canal",
+    ]) {
+      expect(text).toContain(name);
+    }
+    for (const name of [
+      "Family Cruises",
+      "Couples & Romance",
+      "Luxury Cruises",
+      "Group Cruises",
+      "Adults-Only Cruises",
+      "First-Time Cruisers",
+    ]) {
+      expect(text).toContain(name);
+    }
+    // Destination cards carry honest planning cues, never prices.
+    expect(text).toContain("Best months");
+    expect(text).toContain("Typical trips");
   });
 
-  it("cabin cards offer the recommend option and never show a fare", () => {
-    const { container } = renderHome();
-    const grid = container.querySelector(".cabin-grid");
-    expect(grid).not.toBeNull();
-    const text = grid?.textContent ?? "";
-    expect(text).toContain("Not sure — let Sam recommend");
-    expect(text).toContain("Price confirmed by your agent");
-    expect(text).not.toMatch(/\$\d/);
+  it("the whole homepage shows no dollar figure — no fares anywhere", () => {
+    renderHome();
+    expect(document.body.textContent ?? "").not.toMatch(/\$\d/);
   });
 
-  it("Meet Sam carries the honest box — true statements only, no borrowed badges", () => {
+  it("Meet Sam carries the credentials block, worded exactly — and the retired box is gone", () => {
     renderHome();
     const text = document.body.textContent ?? "";
-    expect(text).toContain("Plan your cruise with Sam Mac.");
-    expect(text).toContain("we don’t hold industry accreditations yet");
-    expect(text).toContain("the cruise line holds your booking");
+    expect(text).toContain(HOST_AGENCY.membershipLine);
+    expect(text).toContain(HOST_AGENCY.depositLine);
+    expect(text).toContain(HOST_AGENCY.writtenConfirmationLine);
+    expect(text).not.toContain("don’t hold industry accreditations yet");
   });
 });
 
-describe("ReservationCard — the travelers stepper", () => {
-  it("defaults to 2 travelers and steps between 1 and 12", () => {
-    render(
-      <MemoryRouter>
-        <ReservationCard />
-      </MemoryRouter>,
-    );
-    expect(screen.getByText("2 travelers")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /one more traveler/i }));
-    expect(screen.getByText("3 travelers")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /one fewer traveler/i }));
-    fireEvent.click(screen.getByRole("button", { name: /one fewer traveler/i }));
-    expect(screen.getByText("1 traveler")).toBeTruthy();
-    expect(
-      (screen.getByRole("button", { name: /one fewer traveler/i }) as HTMLButtonElement).disabled,
-    ).toBe(true);
+describe("ConversationForm — the conversation starter", () => {
+  it("carries the corrected fields, all optional except contact, and no fee checkbox by default", () => {
+    render(<ConversationForm />);
+    expect(screen.getByLabelText(/Where do you want to go/)).toBeTruthy();
+    expect(screen.getByLabelText(/Rough timing/)).toBeTruthy();
+    expect(screen.getByLabelText(/Who’s traveling/)).toBeTruthy();
+    expect(screen.getByLabelText(/Your name/)).toBeTruthy();
+    expect(screen.getByLabelText(/Email or phone/)).toBeTruthy();
+    expect(screen.getByLabelText(/How should Sam reply/)).toBeTruthy();
+    expect(screen.queryByText(/Entertainment & Event Fee covers private events only/)).toBeNull();
   });
-});
 
-describe("MessageForm — flagship fee-understanding checkbox + honest submit", () => {
-  it("shows the settled fee-understanding checkbox while the flagship is selected", () => {
-    render(<MessageForm />);
+  it("pre-fills the trip field from the topic it was handed", () => {
+    const { container } = render(<ConversationForm topic="An Alaska cruise" />);
+    const input = container.querySelector('input[name="trip"]') as HTMLInputElement;
+    expect(input.value).toBe("An Alaska cruise");
+  });
+
+  it("shows the settled fee-understanding checkbox for the hosted sailing", () => {
+    render(<ConversationForm hostedSailing />);
     expect(
       screen.getByText(/I understand the \$88 Entertainment & Event Fee covers private events only/),
     ).toBeTruthy();
   });
 
   it("submitting states honestly that nothing was sent, with a request reference", () => {
-    const { container } = render(<MessageForm />);
+    const { container } = render(<ConversationForm />);
     const form = container.querySelector("form");
     expect(form).not.toBeNull();
     fireEvent.submit(form as HTMLFormElement);
@@ -136,40 +171,26 @@ describe("MessageForm — flagship fee-understanding checkbox + honest submit", 
   });
 });
 
-describe("FlagshipPage — the design system applied", () => {
-  it("carries the reservation card, split-cost box, and cabin cards", () => {
+describe("Guide pages — data-driven, pre-filled close", () => {
+  it("the Carnival guide renders its sections and ends in the pre-filled form", () => {
     render(
-      <MemoryRouter>
-        <FlagshipPage />
-      </MemoryRouter>,
-    );
-    expect(screen.getByRole("button", { name: /start my reservation/i })).toBeTruthy();
-    const text = document.body.textContent ?? "";
-    expect(text).toContain("Two separate costs — nothing bundled, nothing hidden");
-    expect(text).toContain("Not sure — let Sam recommend");
-    expect(text).not.toMatch(/days until we sail/i);
-  });
-
-  it("carries the call line beside the reservation card, answered-by-Samo wording intact", () => {
-    render(
-      <MemoryRouter>
-        <FlagshipPage />
+      <MemoryRouter initialEntries={["/cruise-lines/carnival"]}>
+        <Routes>
+          <Route path="/cruise-lines/:slug" element={<LineGuidePage />} />
+        </Routes>
       </MemoryRouter>,
     );
     const text = document.body.textContent ?? "";
-    // The call line sits with the reservation card in the hero, ahead of
-    // the booked count, and says plainly who answers the line.
-    const cardAt = text.indexOf("Start my reservation");
-    const callAt = text.indexOf(AGENCY.phoneDisplay);
-    const countAt = text.indexOf("people are already booked");
-    expect(cardAt).toBeGreaterThan(-1);
-    expect(callAt).toBeGreaterThan(cardAt);
-    expect(callAt).toBeLessThan(countAt);
-    expect(text).toContain("Samo, Sam’s AI assistant, answers that line");
+    expect(text).toContain("Who it's for");
+    expect(text).toContain("Ships and where they go");
+    const input = document.querySelector('input[name="trip"]') as HTMLInputElement;
+    expect(input.value).toBe("A Carnival cruise");
+    // Guides never carry a price.
+    expect(text).not.toMatch(/\$\d/);
   });
 });
 
-describe("Layout — sticky mobile bottom bar", () => {
+describe("Layout — header nav and sticky mobile bottom bar", () => {
   function renderLayoutAt(path: string) {
     return render(
       <MemoryRouter initialEntries={[path]}>
@@ -182,16 +203,32 @@ describe("Layout — sticky mobile bottom bar", () => {
     );
   }
 
-  it("offers Reserve your spot on a sales page", () => {
+  it("header nav carries the corrected five items", () => {
+    renderLayoutAt("/");
+    const nav = document.querySelector(".site-nav");
+    expect(nav).not.toBeNull();
+    for (const label of [
+      "Cruise Lines",
+      "Destinations",
+      "Cruise Experiences",
+      "Group Cruises",
+      "About Sam",
+    ]) {
+      expect(nav?.textContent).toContain(label);
+    }
+  });
+
+  it("offers Plan My Cruise on a sales page", () => {
     const { container } = renderLayoutAt("/");
     const bar = container.querySelector(".bottom-bar");
     expect(bar).not.toBeNull();
     expect(bar?.hasAttribute("hidden")).toBe(false);
-    expect(bar?.textContent).toContain("Reserve your spot");
+    expect(bar?.textContent).toContain("Plan My Cruise");
+    expect(bar?.textContent).toContain("Any cruise. Any destination.");
   });
 
-  it("stays hidden on the reserve flow itself", () => {
-    const { container } = renderLayoutAt("/reserve/2027-houston-party-cruise");
+  it("stays hidden on the Plan My Cruise page itself", () => {
+    const { container } = renderLayoutAt("/reserve");
     const bar = container.querySelector(".bottom-bar");
     expect(bar?.hasAttribute("hidden")).toBe(true);
   });
